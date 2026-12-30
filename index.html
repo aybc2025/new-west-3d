@@ -50,8 +50,26 @@ details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:24px}
 <div class="row" id="modes" aria-label="Colour buildings by"><button data-m="photo" aria-pressed="true">Natural</button><button data-m="year" aria-pressed="false">Year built</button><button data-m="height" aria-pressed="false">Height</button><button id="season">June 21</button></div>
 <div id="key"></div>
 <div id="sun"><label for="t">Sun</label><input id="t" type="range" min="6" max="21" step="0.25" value="15"><span id="clock"></span></div>
-<details><summary>Personal project, not a City of New Westminster product. Sources and accuracy</summary><p>Contains information licensed under the Open Government Licence – City of New Westminster and the Open Government Licence – Canada. Heights and terrain: Natural Resources Canada 1 m LiDAR. The survey is a few years old, so newer buildings use recorded heights or storeys. A few recent towers have an estimated outline and say so when tapped. Building records, neighbourhoods and the 2020 aerial photo: City of New Westminster open data. Footprints, roads and bridges: © OpenStreetMap contributors and Microsoft, through Overture Maps. Façades, balconies, doors, porches, wall colours and bridge cables are illustrative, chosen from each building’s age, type and size. Rooftop structures on taller buildings come from LiDAR. Shadows are indicative, not a formal shadow study. Times are UTC−7.</p></details>
+<details><summary>Personal project, not a City of New Westminster product. Sources and accuracy</summary><p>Contains information licensed under the Open Government Licence – City of New Westminster and the Open Government Licence – Canada. Heights and terrain: Natural Resources Canada 1 m LiDAR. The survey is a few years old, so newer buildings use recorded heights or storeys. A few recent towers have an estimated outline and say so when tapped. Building records, neighbourhoods and the 2020 aerial photo: City of New Westminster open data. Footprints, roads, street lines and bridges: © OpenStreetMap contributors and Microsoft, through Overture Maps. Façades, balconies, doors, porches, wall colours and bridge cables are illustrative, chosen from each building’s age, type and size. Rooftop structures on taller buildings come from LiDAR. Shadows are indicative, not a formal shadow study. Times are UTC−7. Street redesigns are concepts at true scale, not engineering drawings. They leave out driveways, bus stops, turn lanes and utilities. Street widths are assumed from the type of street, except where the panel says they were measured.</p></details>
 </section>
+<style>
+#rd-open{height:48px;padding:3px 16px 0;border:2px solid var(--river);border-radius:6px;background:#fff;color:var(--river);font-weight:800;font-size:17px;text-align:start}
+.rd-on #panel>:not(#rd){display:none}
+#rd{display:grid;gap:10px}#rd[hidden],#rd [hidden],#rd-div[hidden],.rd-tag[hidden],#rd-open[hidden]{display:none}
+.rd-head{display:flex;justify-content:space-between;align-items:center}.rd-head h2{margin:0;font-size:20px;font-weight:800;line-height:1.1}
+#rd button{height:44px;padding:3px 14px 0;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;font-size:15px}#rd button:active{transform:scale(.97)}#rd button[aria-pressed=true]{background:var(--river);color:#fff;border-color:var(--river)}
+.rd-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rd-pick:has([hidden]){grid-template-columns:1fr}
+.rd-pick input,.rd-pick select{width:100%;height:44px;border:1px solid #84958d;border-radius:6px;background:#fff;padding:3px 10px 0;font:600 16px Overpass,"Segoe UI",sans-serif;color:var(--ink)}
+#rd-body{display:grid;gap:8px}#rd p{margin:0;font-size:15px;line-height:1.35}#rd-say{min-height:2.7em}
+#rd-bar{display:flex;height:50px;border-radius:4px;overflow:hidden}#rd-bar:empty{display:none}#rd-bar div{display:grid;align-content:center;text-align:center;overflow:hidden;line-height:1.05;border-inline-end:1px solid #fff}#rd-bar div:last-child{border:0}#rd-bar b{font-size:13px;font-variant-numeric:tabular-nums}#rd-bar span{font-size:11px}
+#rd-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-4px}#rd-ends:empty{display:none}
+#rd #rd-src{font-size:13px;color:var(--soft)}#rd #rd-src.est{color:#7a4a00}#rd #rd-tot{font-size:14px;color:var(--soft)}
+#rd-adjust summary{min-height:32px;padding-top:6px}.rd-sl{display:grid;grid-template-columns:1fr auto;gap:0 10px}.rd-sl input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--river)}.rd-sl output{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#rd .rd-link{border:0;background:none;padding:0;text-decoration:underline;color:var(--river)}
+#rd-div{position:fixed;top:0;width:44px;margin-left:-22px;border:0;padding:0;background:linear-gradient(90deg,transparent 20.5px,#fff 20.5px 23.5px,transparent 23.5px);cursor:ew-resize;touch-action:none}#rd-div svg{position:absolute;top:50%;left:0;margin-top:-22px;width:44px;height:44px;padding:11px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0006}
+.rd-tag{position:fixed;top:72px;padding:5px 10px 3px;border-radius:4px;background:#10241fd9;color:#fff;font-weight:600;font-size:14px;pointer-events:none}
+@media(max-width:899px){.rd-on #top{display:none}.rd-tag{top:12px}#rd{gap:8px}#rd-say{min-height:0}#panel:has(#rd:not([hidden])){max-height:62dvh;overflow:auto}#rd-designs,#rd-acts{margin-inline-end:-12px;padding-inline-end:36px;-webkit-mask-image:linear-gradient(to left,transparent,#000 44px);mask-image:linear-gradient(to left,transparent,#000 44px)}}
+</style>
 <div id="load"><b>New Westminster in 3D</b><div id="bar"><i></i></div><span id="msg">Loading terrain and buildings</span></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -88,9 +106,9 @@ function grid(i0,i1,j0,j1,ext,tex,over){
  m.onBeforeCompile=s=>{s.uniforms.mut=muted;s.fragmentShader='uniform float mut;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  ${over?'if(diffuseColor.r+diffuseColor.g+diffuseColor.b<.012||vMapUv.x<.002||vMapUv.x>.998||vMapUv.y<.002||vMapUv.y>.998)discard;':''}
  float gy=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb*.9,vec3(gy*.55+.28),mut);`)};m.customProgramCacheKey=()=>'g'+over;
- const o=new T.Mesh(g,m);o.receiveShadow=true;S.add(o)}
-grid(0,ter.w-1,0,ter.h-1,EXT,base,false);
-{const i0=Math.floor((DT[0]-ter.x)/ter.s),i1=Math.ceil((DT[0]+DT[2]-ter.x)/ter.s),j0=Math.floor((ter.y-DT[1]-DT[3])/ter.s),j1=Math.ceil((ter.y-DT[1])/ter.s);grid(i0,i1,j0,j1,DT,fine,true)}
+ const o=new T.Mesh(g,m);o.receiveShadow=true;S.add(o);return o}
+const land=[grid(0,ter.w-1,0,ter.h-1,EXT,base,false)];
+{const i0=Math.floor((DT[0]-ter.x)/ter.s),i1=Math.ceil((DT[0]+DT[2]-ter.x)/ter.s),j0=Math.floor((ter.y-DT[1]-DT[3])/ter.s),j1=Math.ceil((ter.y-DT[1])/ter.s);land.push(grid(i0,i1,j0,j1,DT,fine,true))}
 const ring=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(new T.Vector2(a[i]/10,a[i+1]/10));return o};
 {const m=new T.MeshPhongMaterial({color:'#566c68',specular:'#7d8f8c',shininess:60,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});for(const p of water){const s=new T.Shape(ring(p[0]));s.holes=p.slice(1).map(h=>new T.Path(ring(h)));const o=new T.Mesh(new T.ShapeGeometry(s),m);o.position.z=.7;o.receiveShadow=true;S.add(o)}}
 // ---------- buildings
@@ -162,13 +180,13 @@ const reach=phone?1100:2000;function near_(){const p=cam.position,z=Math.max(0,p
  tower(1405,-50,122,316,-117,6.5,50,[[1,165],[-1,125]],14,sky);tower(1721,-167,122,316,-117,6.5,48,[[1,125],[-1,165]],14,sky);tower(1836,197,167,-635,347,13,50,[[1,320],[-1,230]],17,nb);
  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lines,3));S.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:'#e9e8e2',transparent:true,opacity:.75})))}
 // ---------- trees
-{const n=trees.length/5,cnt=[0,0];for(let i=0;i<n;i++)cnt[trees[i*5+4]]++;
+let ms;{const n=trees.length/5,cnt=[0,0];for(let i=0;i<n;i++)cnt[trees[i*5+4]]++;
  const tt=canvasTex(512,512,x=>x.drawImage(treeImg,0,0));
  // each tree: three crossed pictures plus one seen from above, taken from the Blender trees
  const tree=(k,top)=>{const p=[],u=[],ix=[],nn=[],v0=k?0:.5;const q=(pts,a)=>{const o=p.length/3;pts.forEach((w,i)=>{p.push(...w);nn.push(0,0,1);u.push(a/2+.004+(i===1||i===2?.492:0),v0+.004+(i>1?.492:0))});ix.push(o,o+1,o+2,o,o+2,o+3)};
   for(let i=0;i<3;i++){const c=Math.cos(i*1.047)*.52,s=Math.sin(i*1.047)*.52;q([[-c,-s,-.02],[c,s,-.02],[c,s,1.02],[-c,-s,1.02]],0)}q([[-.52,-.52,top],[.52,-.52,top],[.52,.52,top],[-.52,.52,top]],1);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g};
- const ms=[tree(0,.62),tree(1,.3)].map((g,k)=>{const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({map:tt,alphaTest:.35,side:T.DoubleSide}),cnt[k]);
+ ms=[tree(0,.62),tree(1,.3)].map((g,k)=>{const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({map:tt,alphaTest:.35,side:T.DoubleSide}),cnt[k]);
   m.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};
   m.castShadow=true;m.receiveShadow=false;m.frustumCulled=false;S.add(m);return m});
  const M=new T.Matrix4(),c=new T.Color(),k=[0,0];for(let i=0;i<n;i++){const[x,y,z,h,t]=trees.slice(i*5,i*5+5),r=(i*9301+49297)%233280/233280;M.makeRotationZ(r*6.28).scale(new T.Vector3(!t&&h>17?h*.66:h,!t&&h>17?h*.66:h,h)).setPosition(x,y,z/10);ms[t].setMatrixAt(k[t],M);c.setRGB(.78+r*.3,.82+r*.2,.75+r*.12);ms[t].setColorAt(k[t]++,c)}}
@@ -202,8 +220,9 @@ function show(b){if(!b){$('#card').hidden=true;hl.geometry.setIndex([]);dirty=tr
  $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);if(b.fl)row.push(['Storeys',b.fl]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.her)row.push(['Heritage','Yes']);
  $('#card dl').replaceChildren(...row.flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}));
  $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':'Height measured by LiDAR.';$('#card').hidden=false;dirty=true}
-$('#x').onclick=()=>show();const ray=new T.Raycaster();let dn;
+$('#x').onclick=()=>show();const ray=new T.Raycaster();let dn,plan;
 R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,e.isPrimary]});R.domElement.addEventListener('pointerup',e=>{if(!dn||!e.isPrimary||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('#hits').replaceChildren();
+ if(plan?.tap(e.clientX/innerWidth*2-1,1-e.clientY/VH*2))return;
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/VH*2),cam);const h=ray.intersectObject(MC)[0];show(h&&city.find(b=>h.face.a>=b.v0&&h.face.a<b.v1))});
 // ---------- search
 const names=city.filter(b=>b.ad||b.nm).map(b=>[((b.ad||'')+' '+(b.nm||'')).toLowerCase(),b]);
@@ -219,7 +238,9 @@ function size(){const w=innerWidth,h=innerHeight,p=$('#panel').offsetHeight;docu
 addEventListener('resize',size);const po=new ResizeObserver(size);po.observe($('#panel'));
 mode('photo');setSun();cam.position.set(1500,-3300,1500);C.target.set(230,-300,30);const f=PL[0];go(f[1],f[2]);
 R.setAnimationLoop(()=>{if(fly){const k=Math.min(1,(performance.now()-fly.s)/1600),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
- C.update();if(dirty){dirty=false;near_();shadow();R.render(S,cam)}});
+ C.update();if(dirty){dirty=false;near_();shadow();plan?plan.render():R.render(S,cam)}});
 R.render(S,cam);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__ok=1;window.__go=go;
+// ---------- redesign a street; the city works without it if it cannot load
+import('./redesign.js').then(m=>m.initRedesign({S,cam,C,R,sun,ter,land,go,treeMeshes:ms,treeData:trees,opened(){show();outline()},redraw(shade){if(shade)lastD=0;dirty=true}})).then(p=>{plan=p;window.__plan=p;dirty=true}).catch(e=>console.error('Street redesign is unavailable:',e));
 }catch(e){fail(e);console.error(e)}
 </script></body></html>

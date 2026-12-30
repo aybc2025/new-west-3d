@@ -4,6 +4,14 @@ An interactive 3D model of New Westminster, BC. Fly around the city, colour buil
 
 This is a personal project, not a City of New Westminster product. Façades are illustrative and shadows are indicative only.
 
+**Redesign a street** lets you pick a street or a single block, by name or by tapping it, and lay one of three street designs on it at true scale: Repaint, Great Street or Transit corridor. You can redesign several streets, compare with today, and copy a link that opens the same streets.
+
+The designs are concepts, not engineering drawings. Street widths are assumed from the type of street (20 m between property lines, reduced where buildings stand closer), except on Twelfth Street between Fifth and Eighth Avenues, where they were measured. Divided roads, very short blocks and bridges are left out.
+
+- `streets.json`: street lines, names, crossings and widths
+- `designs.js`: fits each design to a street's width
+- `redesign.js`: the panel, the picking and the 3D drawing
+
 ## Run locally
 
 ```
@@ -16,4 +24,4 @@ Then open http://localhost:8000. The page loads its data files over HTTP, so ope
 
 - Building records, neighbourhoods and 2020 aerial photo: contains information licensed under the Open Government Licence – City of New Westminster.
 - Heights and terrain: Natural Resources Canada 1 m LiDAR, Open Government Licence – Canada.
-- Footprints, roads and bridges: © OpenStreetMap contributors (ODbL) and Microsoft, through Overture Maps.
+- Footprints, roads, street lines and bridges: © OpenStreetMap contributors (ODbL) and Microsoft, through Overture Maps.
