@@ -93,13 +93,13 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
  const tabs=el('div',{class:'row',id:'rd-designs',role:'group','aria-label':'Design'},...Object.entries(DESIGNS).map(([k,d])=>el('button',{type:'button','data-d':k,onclick:()=>choose(k)},d.n)));
  const say=el('p',{id:'rd-say','aria-live':'polite'}),bar=el('div',{id:'rd-bar'}),ends=el('div',{id:'rd-ends'}),src=el('p',{id:'rd-src'});
  const num=(id,min,max)=>el('input',{id,type:'range',min,max,step:.1});const rw=num('rd-w',10,32),rk=num('rd-k',6,24),ow=el('output',{for:'rd-w'}),ok=el('output',{for:'rd-k'});
- const reset=el('button',{type:'button',class:'rd-link',onclick:()=>{for(const b of picked()){const p=picks.get(b);if(p){delete p.w;delete p.k}}own=null;after()}},'Back to the original widths');
- const adjust=el('details',{id:'rd-adjust'},el('summary',{},'Change the widths'),el('div',{class:'rd-sl'},el('label',{for:'rd-w'},'Property line to property line'),ow,rw,el('label',{for:'rd-k'},'Between the curbs today'),ok,rk),reset);
+ const reset=el('button',{type:'button',id:'rd-reset',onclick:()=>{for(const b of picked()){const p=picks.get(b);if(p){delete p.w;delete p.k}}own=null;after()}},'Reset widths');
+ const adjust=el('details',{id:'rd-adjust'},el('summary',{},'Change the widths'),el('div',{class:'rd-sl'},el('label',{for:'rd-w'},'Property line to property line'),ow,rw,el('label',{for:'rd-k'},'Between the curbs today'),ok,rk));
  const btn=(t,f,a={})=>el('button',{type:'button',onclick:f,...a},t);
  const cmpB=btn('Compare with today',()=>{cmp=!cmp;if(cmp)pos=innerWidth<900?.5:.5+290/innerWidth;ui();redraw()},{'aria-pressed':'false'}),link=btn('Copy link',async()=>{try{await navigator.clipboard.writeText(location.href);link.textContent='Link copied'}catch{link.textContent='Copy the address bar'}setTimeout(()=>link.textContent='Copy link',2200)});
  const clr=btn('Remove all',()=>{picks.clear();after()}),acts=el('div',{class:'row',id:'rd-acts'},btn('From above',()=>view(false)),btn('Along the street',()=>view(true)),cmpB,clr,link);
  const tot=el('p',{id:'rd-tot'});
- const body=el('div',{id:'rd-body'},tabs,say,bar,ends,src,adjust,acts);
+ const body=el('div',{id:'rd-body'},tabs,say,bar,ends,src,adjust,reset,acts);
  const box_=el('section',{id:'rd',hidden:true,'aria-label':'Redesign a street'},el('div',{class:'rd-head'},el('h2',{},'Redesign a street'),btn('Done',()=>open(false),{id:'rd-done'})),el('div',{class:'rd-pick'},find,part_),list,body,tot);
  $('#panel').prepend(box_);
  const openB=el('button',{id:'rd-open',type:'button',onclick:()=>open(true)},'Redesign a street');$('#hood').after(openB);
@@ -132,7 +132,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
    bar.setAttribute('role','img');bar.setAttribute('aria-label',f.needs?'':f.strips.map(s=>`${KIND[s.t][0]} ${m2(s.w)}`).join(', '));
    ends.replaceChildren(...(f.needs||!d?[]:[el('span',{},LONG[b.side][0]+' side'),el('span',{},m2(w)),el('span',{},LONG[b.side][1]+' side')]));
    src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>wk(q)[0]!==w||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
-   src.className=changed||b.m?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!changed;adjust.hidden=d==='a'||!d}
+   src.className=changed||b.m?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
   const len=[...picks].filter(([q,p])=>!plan(q,p.d).needs).reduce((a,[q])=>a+q.L,0),ns=new Set([...picks.keys()].map(q=>q.n)).size;
   tot.textContent=!street?'Type a street, or tap one of the yellow lines on the map.':picks.size?`Redesigned so far: ${len>=950?(len/1000).toFixed(1)+' km':Math.round(len)+' m'} on ${ns} ${ns===1?'street':'streets'}.`:'';
   tot.hidden=!tot.textContent;clr.hidden=!picks.size;cmpB.hidden=!picks.size;link.hidden=!picks.size||top!==self;if(!picks.size)cmp=false;
