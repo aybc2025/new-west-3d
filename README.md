@@ -12,6 +12,8 @@ The designs are concepts, not engineering drawings. Street widths are assumed fr
 - `designs.js`: fits each design to a street's width
 - `redesign.js`: the panel, the picking and the 3D drawing
 
+**Regional plan** shows the main bike routes and rapid bus lines from TransLink's *Transport 2050: 10-Year Priorities* (2022) as soft bands. They were traced from the plan's small regional maps (`plan.js`), so they mark areas, not exact streets. This project is not connected to TransLink.
+
 ## Run locally
 
 ```

@@ -1,10 +1,11 @@
 // "Redesign a street": pick a street or a block, lay a Narrow the Road design on it, compare with today.
 import * as T from 'three';
 import {KIND,DESIGNS,fit} from './designs.js';
+import {nearPlan} from './plan.js';
 const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i.startsWith('on')?e[i]=a[i]:a[i]!==false&&a[i]!=null&&e.setAttribute(i,a[i]===true?'':a[i]);e.append(...k.filter(x=>x!=null));return e};
 const CLS=['Residential street','Collector street','Main road'],LONG={W:['West','East'],N:['North','South']};
 
-export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,go,redraw,opened}){
+export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,go,redraw,opened,regional}){
  const data=await fetch('streets.json').then(r=>{if(!r.ok)throw Error('streets.json '+r.status);return r.json()}),N=data.names;
  // ---------- ground height, on the same triangles as the terrain mesh
  const Z=ter.z,tz=(x,y)=>{const f=Math.max(0,Math.min(ter.w-1.001,(x-ter.x)/ter.s)),g=Math.max(0,Math.min(ter.h-1.001,(ter.y-y)/ter.s)),i=f|0,j=g|0,u=f-i,v=g-j,a=j*ter.w+i,b=a+1,c=a+ter.w,d=c+1;
@@ -99,7 +100,8 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
  const cmpB=btn('Compare with today',()=>{cmp=!cmp;if(cmp)pos=innerWidth<900?.5:.5+290/innerWidth;ui();redraw()},{'aria-pressed':'false'}),link=btn('Copy link',async()=>{try{await navigator.clipboard.writeText(location.href);link.textContent='Link copied'}catch{link.textContent='Copy the address bar'}setTimeout(()=>link.textContent='Copy link',2200)});
  const clr=btn('Remove all',()=>{picks.clear();after()}),acts=el('div',{class:'row',id:'rd-acts'},btn('From above',()=>view(false)),btn('Along the street',()=>view(true)),cmpB,clr,link);
  const tot=el('p',{id:'rd-tot'});
- const body=el('div',{id:'rd-body'},tabs,say,bar,ends,src,adjust,reset,acts);
+ const nearT=el('span'),nearB=el('button',{type:'button',onclick:()=>{regional.set(!regional.on);ui()}}),near=el('div',{id:'rd-near'},nearT,nearB);
+ const body=el('div',{id:'rd-body'},tabs,say,bar,ends,src,near,adjust,reset,acts);
  const box_=el('section',{id:'rd',hidden:true,'aria-label':'Redesign a street'},el('div',{class:'rd-head'},el('h2',{},'Redesign a street'),btn('Done',()=>open(false),{id:'rd-done'})),el('div',{class:'rd-pick'},find,part_),list,body,tot);
  $('#panel').prepend(box_);
  const openB=el('button',{id:'rd-open',type:'button',onclick:()=>open(true)},'Redesign a street');$('#hood').after(openB);
@@ -132,6 +134,13 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
    bar.setAttribute('role','img');bar.setAttribute('aria-label',f.needs?'':f.strips.map(s=>`${KIND[s.t][0]} ${m2(s.w)}`).join(', '));
    ends.replaceChildren(...(f.needs||!d?[]:[el('span',{},LONG[b.side][0]+' side'),el('span',{},m2(w)),el('span',{},LONG[b.side][1]+' side')]));
    src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>wk(q)[0]!==w||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
+   const R_=l.map(q=>q.near??=nearPlan(q.p)),hit=k=>R_.some(o=>o[k]==='along')?'along':R_.some(o=>o[k])?'across':'',bk=hit('bike'),bs=hit('bus'),br=hit('brt'),what=block?'block':'street';
+   const say2=[],has=(k,t)=>{const g=plan(b,k);return!g.needs&&g.strips.some(q=>q.t===t)};
+   if(bk==='along')say2.push(`TransLink’s regional plan shows a main bike route around here, running the same way as this ${what}. The exact street is not decided.`+(has('d','bike')||has('b','bike')?` ${[has('b','bike')&&'Repaint',has('d','bike')&&'Transit corridor'].filter(Boolean).join(' and ')} would add bike lanes.`:''));
+   if(bs==='along')say2.push(`TransLink’s regional plan shows a RapidBus line around here, running the same way as this ${what}. The exact street is not decided.${plan(b,'d').needs?'':' Transit corridor has lanes sized for buses, but no bus-only lanes.'}`);
+   const over=[bk==='across'&&'a main bike route',bs==='across'&&'a RapidBus line',br&&'the Marine Way rapid bus line'].filter(Boolean);
+   if(over.length&&!say2.length)say2.push(`TransLink’s regional plan shows ${over.join(' and ').replace(/ and (?=.* and )/,', ')} passing near this ${what}.`);
+   near.hidden=!say2.length||!regional;nearT.textContent=say2.join(' ')+' ';nearB.textContent=regional?.on?'Hide the regional plan':'Show it on the map';
    src.className=changed||b.m?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
   const len=[...picks].filter(([q,p])=>!plan(q,p.d).needs).reduce((a,[q])=>a+q.L,0),ns=new Set([...picks.keys()].map(q=>q.n)).size;
   tot.textContent=!street?'Type a street, or tap one of the yellow lines on the map.':picks.size?`Redesigned so far: ${len>=950?(len/1000).toFixed(1)+' km':Math.round(len)+' m'} on ${ns} ${ns===1?'street':'streets'}.`:'';
