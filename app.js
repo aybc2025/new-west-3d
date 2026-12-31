@@ -15,7 +15,7 @@ document.body.insertAdjacentHTML('afterbegin',((nav)=>`<canvas id="view" aria-la
 <div id="transkey" hidden></div>
 <div id="plankey" hidden></div>
 <div class="row" id="places" aria-label="Views"></div>
-<div class="row" id="modes" aria-label="Colour buildings by"><button data-m="photo" aria-pressed="true">Natural</button><button data-m="year" aria-pressed="false">Year built</button><button data-m="height" aria-pressed="false">Height</button><button id="season">June 21</button></div>
+<div class="row" id="modes" aria-label="Colour buildings by"><button data-m="photo" aria-pressed="true">Natural</button><button data-m="year" aria-pressed="false">Year built</button><button data-m="height" aria-pressed="false">Height</button><button data-m="storeys" aria-pressed="false">Storeys</button><button id="season">June 21</button></div>
 <div id="key"></div>
 <div id="sun"><label for="t">Sun</label><input id="t" type="range" min="6" max="21" step="0.25" value="15"><span id="clock"></span></div>
 <details><summary>${city.summary}</summary><p>${city.about}</p></details>
@@ -128,10 +128,16 @@ const put=(kind,o)=>{shown[kind].push(o);S.add(o);o.visible=kind==='city'||!quie
 const drop=(kind,o)=>{shown[kind].splice(shown[kind].indexOf(o),1);S.remove(o);o.geometry.dispose();o.material.dispose();o.customDepthMaterial.dispose()};
 const YB=[[1914,'Before 1914','#3b1f5c'],[1946,'1914 to 1945','#2f5d8c'],[1970,'1946 to 1969','#1f9088'],[1990,'1970 to 1989','#6cc067'],[2010,'1990 to 2009','#e6cf3f'],[9999,'2010 on','#f08a24']];
 const HB=[[6,'Under 6 m','#e5ecd2'],[12,'6 to 12 m','#a9d3a4'],[25,'12 to 25 m','#56ab9d'],[50,'25 to 50 m','#2b7796'],[90,'50 to 90 m','#38427f'],[999,'Over 90 m','#3a1450']];
+const SB=[[2,'1','#fbe3c0'],[3,'2','#f6b98a'],[4,'3','#ea8a6c'],[7,'4 to 6','#cf5a6b'],[13,'7 to 12','#9c3b78'],[25,'13 to 24','#642c74'],[999,'25 or more','#2e1a54']];
+// storeys: the recorded number, or else an estimate from the measured height, fitted to buildings that have a number (houses by the middle of the roof)
+// a recorded number that cannot fit the measured height (over 8 m or under 2 m for each storey) is not used
+const known=b=>b.fl&&(b.new||!(b.h>14&&b.h/b.fl>8||b.h/b.fl<2))?b.fl:0,storeys=b=>known(b)||(b.sf??=Math.max(1,Math.round(b.s===7||b.s===8?((b.r?(b.r[1]+b.r[2])/20:b.h)+.4)/3.85:(b.h-2.1)/2.85)));
+const LEGEND={year:['Year built',[...YB,[0,'No record','#b9bbb6']]],height:['Height',HB],storeys:['Storeys',SB]};
 function paint(o,mode){const c=o.geometry.attributes.color,a=c.array;o.list.forEach((b,i)=>{let w,r;
  if(!b.i){w=rgb('#d3d0c8');r=rgb('#dedcd4')}
  else if(mode==='photo'){w=rgb('#'+b.w);r=rgb(big&&b.c?'#'+b.c:'#a3a19b')}
  else if(mode==='year')w=r=rgb(b.yr?YB.find(y=>b.yr<y[0])[2]:'#b9bbb6');
+ else if(mode==='storeys'){const n=storeys(b);w=r=rgb(SB.find(y=>n<y[0])[2])}
  else w=r=rgb(HB.find(y=>b.h<y[0])[2]);
  for(let k=o.at[i];k<o.at[i+1];k++){const q=o.K[k]===1?r:o.K[k]===2&&mode==='photo'?rgb('#c4c5c2'):w;a[k*3]=q[0];a[k*3+1]=q[1];a[k*3+2]=q[2]}});c.needsUpdate=true}
 let shade_='photo';
@@ -195,7 +201,7 @@ $('#places').append(...PL.map(([n,p,t])=>{const b=document.createElement('button
 // zoom buttons: closer to, or further from, what the camera looks at
 {const[a,b]=$('#zoom').children,zoom=k=>{const p=(fly?.p||cam.position).clone(),t=(fly?.t||C.target).clone(),v=p.clone().sub(t),d=T.MathUtils.clamp(v.length()*k,C.minDistance,C.maxDistance);p.copy(t).add(v.setLength(d));if(calm){cam.position.copy(p);C.target.copy(t);dirty=true;return}fly={p0:cam.position.clone(),t0:C.target.clone(),p,t,s:performance.now(),d:350}};a.onclick=()=>zoom(.62);b.onclick=()=>zoom(1.6)}
 // the panel can be put away, to see more of the map
-$('#fold').onclick=()=>{const v=document.body.classList.toggle('folded');$('#fold').setAttribute('aria-expanded',String(!v));$('#fold span').textContent=v?'Show panel':'Hide panel';size();dispatchEvent(new Event('resize'))};
+$('#fold').onclick=()=>{const v=document.body.classList.toggle('folded');$('#fold').setAttribute('aria-expanded',String(!v));$('#fold span').textContent=v?'Show panel':'Hide panel';if(v)document.body.append($('#key'));else $('#sun').before($('#key'));size();dispatchEvent(new Event('resize'))};
 // neighbourhoods, from the city's boundary map
 const edge=new T.Group();S.add(edge);const edgeMat=new T.MeshBasicMaterial({color:'#ffb31a',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
 function outline(h){edge.children.forEach(o=>o.geometry.dispose());edge.clear();$('#hood').value=h?h.n:'';if(h)for(const l of h.l){const p=[],ix=[],n=l.length/3;for(let i=0;i<n;i++){const j=i*3,a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3,dx=l[b]-l[a],dy=l[b+1]-l[a+1],q=Math.hypot(dx,dy)||1,w=innerWidth<900?8:4,sx=dy/q*w,sy=-dx/q*w;p.push(l[j]-sx,l[j+1]-sy,l[j+2],l[j]+sx,l[j+1]+sy,l[j+2]);if(i<n-1)ix.push(i*2,i*2+1,i*2+3,i*2,i*2+3,i*2+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);edge.add(new T.Mesh(g,edgeMat))}dirty=true}
@@ -208,9 +214,9 @@ const nice=s=>s.toLowerCase().replace(/(^|[\s(/-])[a-z]/g,m=>m.toUpperCase());
 function show(b){if(!b){$('#card').hidden=true;hl.visible=false;dirty=true;return}
  const o=shown.city.find(o=>o.list===(big?b.T.mesh.on:own)||o.list.includes(b)),i=o.list.indexOf(b),ix=o.geometry.index.array,src=o.geometry.attributes.position.array,lb=v=>{let l=0,h=ix.length/3;while(l<h){const m=l+h>>1;ix[m*3]<v?l=m+1:h=m}return l*3},cut=ix.slice(lb(o.at[i]),lb(o.at[i+1])),p=new Float32Array(cut.length*3);cut.forEach((q,k)=>{p[k*3]=src[q*3];p[k*3+1]=src[q*3+1];p[k*3+2]=src[q*3+2]});
  hl.geometry.dispose();hl.geometry=new T.BufferGeometry();hl.geometry.setAttribute('position',new T.BufferAttribute(p,3));hl.frustumCulled=false;hl.visible=true;
- $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);if(b.fl)row.push(['Storeys',b.fl]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.st)row.push(['Strata lots',b.st]);if(b.her)row.push(['Heritage','Yes']);
+ $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);row.push(['Storeys',known(b)||'About '+storeys(b)]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.st)row.push(['Strata lots',b.st]);if(b.her)row.push(['Heritage','Yes']);
  $('#card dl').replaceChildren(...row.flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}));
- $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':'Height measured by LiDAR.';$('#card').hidden=false;dirty=true}
+ $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':'Height measured by LiDAR.'+(known(b)?'':' Storeys estimated from it.');$('#card').hidden=false;dirty=true}
 $('#x').onclick=()=>show();const ray=new T.Raycaster();let dn;
 R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,e.isPrimary]});R.domElement.addEventListener('pointerup',e=>{if(!dn||!e.isPrimary||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('#hits').replaceChildren();
  if(plan?.tap(e.clientX/innerWidth*2-1,1-e.clientY/VH*2))return;
@@ -223,10 +229,10 @@ $('#q').oninput=e=>{const q=plain(e.target.value.trim());const r=q.length<2?[]:n
 $('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits button:not(:disabled)')?.click()};
 // ---------- controls
 function mode(m){shade_=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));shown.city.forEach(o=>paint(o,m));muted.value=m==='photo'?0:1;
- $('#key').replaceChildren(...(m==='year'?[...YB,[0,'No record','#b9bbb6']]:m==='height'?HB:[]).map(([,t,c])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=c;s.append(i,t);return s}));size()}
+ const G_=LEGEND[m];$('#key').replaceChildren(...(G_?[Object.assign(document.createElement('b'),{textContent:G_[0]})]:[]),...(G_?.[1]||[]).map(([,t,c])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=c;s.append(i,t);return s}),...(m==='storeys'?[Object.assign(document.createElement('p'),{textContent:'Estimated from height where there is no record.'})]:[]));size()}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>mode(b.dataset.m));
 $('#season').onclick=()=>{sea=(sea+1)%3;$('#season').textContent=seasons[sea][0];setSun()};$('#t').oninput=setSun;
-function size(){const w=innerWidth,h=innerHeight,p=$('#panel').offsetHeight;document.documentElement.style.setProperty('--ph',p+'px');const vh=w<900?h-p:h;VH=vh;$('#view').style.height=vh+'px';R.setSize(w,vh,false);cam.aspect=w/vh;cam.updateProjectionMatrix();dirty=true}
+function size(){const w=innerWidth,h=innerHeight,p=$('#panel').offsetHeight;document.documentElement.style.setProperty('--ph',p+'px');document.documentElement.style.setProperty('--kh',(document.body.classList.contains('folded')&&$('#key').offsetHeight?$('#key').offsetHeight+10:0)+'px');const vh=w<900?h-p:h;VH=vh;$('#view').style.height=vh+'px';R.setSize(w,vh,false);cam.aspect=w/vh;cam.updateProjectionMatrix();dirty=true}
 addEventListener('resize',size);const po=new ResizeObserver(size);po.observe($('#panel'));
 mode('photo');setSun();cam.position.set(...city.from[0]);C.target.set(...city.from[1]);const f=PL[0];go(f[1],f[2]);
 // ---------- a big city comes in tiles: first a light version of everything, then windows, small parts, trees and sharp ground near the camera
