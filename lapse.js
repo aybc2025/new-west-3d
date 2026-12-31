@@ -1,0 +1,37 @@
+// Time-lapse: buildings rise in the year they were built, from the City's building records.
+// It can only show buildings that still stand, and leaves out those with no recorded year.
+import * as T from 'three';
+const FIRST=1860,$=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i.startsWith('on')?e[i]=a[i]:a[i]!==false&&e.setAttribute(i,a[i]);e.append(...k);return e};
+const ICON={play:'M5 3l12 7-12 7z',pause:'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'};
+
+/** now: shader uniform with the year on show; hide(on): hides what has no year; colour(on): switches the year colours */
+export function initLapse({city,list,now,bands,calm,hide,colour,go,opened,redraw}){
+ const years=list.filter(b=>b.yr).map(b=>b.yr).sort((a,b)=>a-b),LAST=years[years.length-1],none=list.length-years.length,n=v=>v.toLocaleString('en-CA');
+ const upto=y=>{let l=0,h=years.length;while(l<h){const m=l+h>>1;years[m]<=y?l=m+1:h=m}return l};
+ let on=false,playing=false,at=FIRST,last=0,shade=0,speed=1,ready=false;
+ // year and ground height of every corner, so that the graphics card can raise the walls
+ function prepare(){if(ready)return;ready=true;const a=new Float32Array(city.geometry.attributes.position.count*2);for(const b of list)for(let i=b.v0;i<b.v1;i++){a[i*2]=b.yr||5000;a[i*2+1]=b.z/10}city.geometry.setAttribute('aq',new T.BufferAttribute(a,2))}
+ const btn=(t,f,a={})=>el('button',{type:'button',onclick:f,...a},t);
+ const year=el('output',{id:'tl-year',for:'tl-t'}),count=el('span',{id:'tl-count'}),slider=el('input',{id:'tl-t',type:'range',min:FIRST,max:LAST,step:1,'aria-label':'Year'});
+ const STEP=5,bins=Array.from({length:Math.floor((LAST-FIRST)/STEP)+1},(_,i)=>upto(FIRST+i*STEP+STEP-1)-(i?upto(FIRST+i*STEP-1):0)),top=Math.max(...bins);
+ const bars=el('div',{id:'tl-bars','aria-hidden':'true'},...bins.map((v,i)=>el('i',{style:`height:${v?Math.max(4,v/top*100):0}%;background:${bands.find(b=>FIRST+i*STEP<b[0])[2]}`})));
+ const pic=k=>`<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+ const play=btn('',()=>{if(!playing&&at>=LAST)at=FIRST;playing=!playing;last=performance.now();ui();redraw()},{id:'tl-play'}),pace=btn('',()=>{speed=(speed+1)%3;ui()},{id:'tl-speed'});
+ const box=el('section',{id:'tl','aria-label':'Building time-lapse'},
+  el('div',{class:'rd-head'},el('h2',{},'Building time-lapse'),btn('Done',()=>open(false))),
+  el('div',{id:'tl-top'},year,count),el('div',{id:'tl-scale'},bars,slider,el('div',{id:'tl-ends'},el('span',{},String(FIRST)),el('span',{},'Bars: buildings by year built'),el('span',{},String(LAST)))),
+  el('div',{class:'row'},play,pace),
+  el('p',{},`Only buildings that still stand are shown, so lost ones are missing. ${n(none)} without a recorded year are left out. Streets and bridges are today’s.`));
+ box.hidden=true;$('#panel').prepend(box);
+ const openB=btn('',()=>open(true),{id:'tl-open'});openB.innerHTML=pic('play')+'Time-lapse';$('#places').prepend(openB);
+ function set(v){at=Math.max(FIRST,Math.min(LAST,v));const y=Math.floor(at);now.value=at+1;year.textContent=y;const c=upto(y);count.textContent=`${n(c)} of ${n(years.length)} buildings`;slider.value=y;[...bars.children].forEach((b,i)=>b.classList.toggle('off',FIRST+i*STEP>y))}
+ function ui(){play.innerHTML=pic(playing?'pause':'play')+(playing?'Pause':at>=LAST?'Play again':'Play');pace.textContent='Speed: '+['slow','normal','fast'][speed]}
+ slider.oninput=()=>{playing=false;set(+slider.value);ui();redraw(true)};
+ function open(v){if(v===on)return;on=v;playing=v;box.hidden=!v;document.body.classList.toggle('tl-on',v);
+  if(v){prepare();opened();set(FIRST);last=performance.now();go([-250,-3300,1950],[80,150,0])}else now.value=9999;
+  hide(v);colour(v);ui();redraw(true)}
+ return{get on(){return on},/** is this building up yet? */shows:b=>!on||(b.yr&&b.yr<=at),
+  /** moves time on; call once a frame */
+  tick(t){if(!on||!playing)return;const dt=Math.min(.1,(t-last)/1000);if(calm&&t-last<700)return;last=t;
+   set(calm?Math.floor(at)+5:at+dt*[4,8,16][speed]);if(at>=LAST){playing=false;ui()}
+   const s=!playing||t-shade>220;if(s)shade=t;redraw(s)}}}

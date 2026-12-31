@@ -55,11 +55,18 @@ details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:24px}
 <div class="row" id="modes" aria-label="Colour buildings by"><button data-m="photo" aria-pressed="true">Natural</button><button data-m="year" aria-pressed="false">Year built</button><button data-m="height" aria-pressed="false">Height</button><button id="season">June 21</button></div>
 <div id="key"></div>
 <div id="sun"><label for="t">Sun</label><input id="t" type="range" min="6" max="21" step="0.25" value="15"><span id="clock"></span></div>
-<details><summary>Personal project, not a City of New Westminster product. Sources and accuracy</summary><p>Contains information licensed under the Open Government Licence – City of New Westminster and the Open Government Licence – Canada. Heights and terrain: Natural Resources Canada 1 m LiDAR. The survey is a few years old, so newer buildings use recorded heights or storeys. A few recent towers have an estimated outline and say so when tapped. Building records, neighbourhoods and the 2020 aerial photo: City of New Westminster open data. Footprints, roads, street lines and bridges: © OpenStreetMap contributors and Microsoft, through Overture Maps. Façades, balconies, doors, porches, wall colours and bridge cables are illustrative, chosen from each building’s age, type and size. Rooftop structures on taller buildings come from LiDAR. Shadows are indicative, not a formal shadow study. Times are UTC−7. Regional plan: traced by eye from the maps in TransLink’s Transport 2050: 10-Year Priorities (2022), which call their route lines illustrative. The lines here follow the closest suitable roads and paths, which is a guess. The bike routes are a goal for 2050, and funding is intended, not guaranteed. This site is not connected to TransLink. Street redesigns are concepts at true scale, not engineering drawings. They leave out driveways, bus stops, turn lanes and utilities. Street widths are assumed from the type of street, except where the panel says they were measured.</p></details>
+<details><summary>Personal project, not a City of New Westminster product. Sources and accuracy</summary><p>Contains information licensed under the Open Government Licence – City of New Westminster and the Open Government Licence – Canada. Heights and terrain: Natural Resources Canada 1 m LiDAR. The survey is a few years old, so newer buildings use recorded heights or storeys. A few recent towers have an estimated outline and say so when tapped. Building records, neighbourhoods and the 2020 aerial photo: City of New Westminster open data. Footprints, roads, street lines and bridges: © OpenStreetMap contributors and Microsoft, through Overture Maps. Façades, balconies, doors, porches, wall colours and bridge cables are illustrative, chosen from each building’s age, type and size. Rooftop structures on taller buildings come from LiDAR. Shadows are indicative, not a formal shadow study. Times are UTC−7. The time-lapse uses the year built in the City’s building records and shows only buildings that still stand. Regional plan: traced by eye from the maps in TransLink’s Transport 2050: 10-Year Priorities (2022), which call their route lines illustrative. The lines here follow the closest suitable roads and paths, which is a guess. The bike routes are a goal for 2050, and funding is intended, not guaranteed. This site is not connected to TransLink. Street redesigns are concepts at true scale, not engineering drawings. They leave out driveways, bus stops, turn lanes and utilities. Street widths are assumed from the type of street, except where the panel says they were measured.</p></details>
 </section>
 <style>
 #rd-open{height:48px;padding:3px 16px 0;border:2px solid var(--river);border-radius:6px;background:#fff;color:var(--river);font-weight:800;font-size:17px;text-align:start}
-.rd-on #panel>:not(#rd){display:none}
+.rd-on #panel>:not(#rd),.tl-on #panel>:not(#tl):not(#key){display:none}
+.tl-on #key span:last-child{display:none}
+#tl{display:grid;gap:8px}#tl[hidden]{display:none}#tl p{margin:0;font-size:13px;color:var(--soft);line-height:1.35}
+#tl button{height:44px;padding:3px 14px 0;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;font-size:15px}#tl button:active{transform:scale(.97)}
+#tl-open,#tl-play{display:inline-flex;align-items:center;gap:7px}#tl-open svg,#tl-play svg{margin-top:-3px}#places #tl-open{border:2px solid var(--river);color:var(--river)}#tl #tl-play{background:var(--river);border-color:var(--river);color:#fff;min-width:124px;justify-content:center}#tl-speed{min-width:138px}
+#tl-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}#tl-year{font-size:44px;font-weight:800;line-height:1}
+#tl-bars{display:flex;align-items:flex-end;gap:1px;height:44px;padding:0 9px}#tl-bars i{flex:1;border-radius:1px 1px 0 0}#tl-bars i.off{opacity:.25}
+#tl-t{display:block;width:100%;height:36px;margin:0;accent-color:var(--river)}#tl-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-4px}
 #rd{display:grid;gap:10px}#rd[hidden],#rd [hidden],#rd-div[hidden],.rd-tag[hidden],#rd-open[hidden]{display:none}
 .rd-head{display:flex;justify-content:space-between;align-items:center}.rd-head h2{margin:0;font-size:20px;font-weight:800;line-height:1.1}
 #rd button{height:44px;padding:3px 14px 0;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;font-size:15px}#rd button:active{transform:scale(.97)}#rd button[aria-pressed=true]{background:var(--river);color:#fff;border-color:var(--river)}
@@ -74,7 +81,7 @@ details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:24px}
 #rd-reset{justify-self:start}
 #rd-div{position:fixed;top:0;width:44px;margin-left:-22px;border:0;padding:0;background:linear-gradient(90deg,transparent 20.5px,#fff 20.5px 23.5px,transparent 23.5px);cursor:ew-resize;touch-action:none}#rd-div svg{position:absolute;top:50%;left:0;margin-top:-22px;width:44px;height:44px;padding:11px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0006}
 .rd-tag{position:fixed;top:72px;padding:5px 10px 3px;border-radius:4px;background:#10241fd9;color:#fff;font-weight:600;font-size:14px;pointer-events:none}
-@media(max-width:899px){.rd-on #top{display:none}.rd-tag{top:12px}#rd{gap:8px}#rd-say{min-height:0}#panel:has(#rd:not([hidden])){max-height:62dvh;overflow:auto}#rd-designs,#rd-acts{margin-inline-end:-12px;padding-inline-end:36px;-webkit-mask-image:linear-gradient(to left,transparent,#000 44px);mask-image:linear-gradient(to left,transparent,#000 44px)}}
+@media(max-width:899px){.rd-on #top,.tl-on #find{display:none}.rd-tag{top:12px}#rd{gap:8px}#rd-say{min-height:0}#panel:has(#rd:not([hidden])){max-height:62dvh;overflow:auto}#rd-designs,#rd-acts{margin-inline-end:-12px;padding-inline-end:36px;-webkit-mask-image:linear-gradient(to left,transparent,#000 44px);mask-image:linear-gradient(to left,transparent,#000 44px)}}
 </style>
 <div id="load"><b>New Westminster in 3D</b><div id="bar"><i></i></div><span id="msg">Loading terrain and buildings</span></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -102,7 +109,9 @@ const C=new MapControls(cam,R.domElement);C.maxPolarAngle=1.5;C.minDistance=90;C
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const G=phone?3072:4096,base=canvasTex(G,G,x=>[[g00,0,0],[g01,1,0],[g10,0,1],[g11,1,1]].forEach(([i,a,b])=>x.drawImage(i,a*G/2,b*G/2,G/2,G/2)));
 const D=phone?3072:4096,fine=canvasTex(D,Math.round(D*.88),x=>x.drawImage(gdt,0,0,D,Math.round(D*.88)));
-const EXT=[-3388,-3759,6796,7586],DT=[-600,-1100,2500,2200],muted={value:0};
+const EXT=[-3388,-3759,6796,7586],DT=[-600,-1100,2500,2200],muted={value:0},now={value:9999};
+// time-lapse: a building is folded away before its year, then rises. aq = year built, ground height
+const RISE='float up=clamp(now-aq.x,0.,1.);if(up<=0.)transformed=vec3(0.,0.,-900.);else if(up<1.)transformed.z=mix(aq.y,transformed.z,up);';
 function grid(i0,i1,j0,j1,ext,tex,over){
  const nx=i1-i0+1,ny=j1-j0+1,p=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6);let k=0,q=0;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=ter.x+i*ter.s,y=ter.y-j*ter.s;p[k*3]=x;p[k*3+1]=y;p[k*3+2]=ter.z[j*ter.w+i]/10;uv[k*2]=(x-ext[0])/ext[2];uv[k*2+1]=(y-ext[1])/ext[3];k++}
@@ -145,13 +154,16 @@ function build(list,pick){
   b.v1=n}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('aw',new T.BufferAttribute(new Float32Array(A),3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(n*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
  const m=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{mut:muted,fac:{value:fac},t0:{value:base},t1:{value:fine}});s.vertexShader='attribute vec3 aw;varying vec3 vw;varying vec2 wp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvw=aw;wp=position.xy;');
-  s.fragmentShader='precision highp sampler2DArray;varying vec3 vw;varying vec2 wp;uniform float mut;uniform sampler2DArray fac;uniform sampler2D t0,t1;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{mut:muted,now,fac:{value:fac},t0:{value:base},t1:{value:fine}});s.vertexShader='attribute vec3 aw;attribute vec2 aq;uniform float now;varying float fresh;varying vec3 vw;varying vec2 wp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvw=aw;wp=position.xy;fresh=now>5000.?0.:1.-smoothstep(1.,5.,now-aq.x);'+RISE);
+  s.fragmentShader='precision highp sampler2DArray;varying float fresh;varying vec3 vw;varying vec2 wp;uniform float mut;uniform sampler2DArray fac;uniform sampler2D t0,t1;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec4 fc=texture(fac,vec3(vw.x,-vw.y,max(0.,floor(vw.z+.5))));vec2 ua=(wp-vec2(${EXT[0]}.,${EXT[1]}.))/vec2(${EXT[2]}.,${EXT[3]}.),ub=(wp-vec2(${DT[0]}.,${DT[1]}.))/vec2(${DT[2]}.,${DT[3]}.);
   vec3 ra=texture2D(t0,ua).rgb,rb=texture2D(t1,ub).rgb;
   if(vw.z>-.5){vec3 real=fc.rgb*mix(vec3(1.),diffuseColor.rgb,fc.a),flat_=diffuseColor.rgb*mix(.62,1.,fc.a);diffuseColor.rgb=mix(real,flat_,mut);}
-  else if(vw.z<-1.5&&mut<.5){bool in1=ub.x>0.&&ub.x<1.&&ub.y>0.&&ub.y<1.&&rb.r+rb.g+rb.b>.012;diffuseColor.rgb=in1?rb:ra;}`)};
- const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;S.add(o);o.K=new Uint8Array(K);o.list=list;return o}
+  else if(vw.z<-1.5&&mut<.5){bool in1=ub.x>0.&&ub.x<1.&&ub.y>0.&&ub.y<1.&&rb.r+rb.g+rb.b>.012;diffuseColor.rgb=in1?rb:ra;}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.86,.45),fresh*.85);`)};
+ const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;S.add(o);
+ o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});o.customDepthMaterial.onBeforeCompile=s=>{s.uniforms.now=now;s.vertexShader='attribute vec2 aq;uniform float now;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+RISE)};
+ o.K=new Uint8Array(K);o.list=list;return o}
 const city=bld.filter(b=>b.i),rest=bld.filter(b=>!b.i),MC=build(city),MR=build(rest);
 const YB=[[1914,'Before 1914','#3b1f5c'],[1946,'1914 to 1945','#2f5d8c'],[1970,'1946 to 1969','#1f9088'],[1990,'1970 to 1989','#6cc067'],[2010,'1990 to 2009','#e6cf3f'],[9999,'2010 on','#f08a24']];
 const HB=[[6,'Under 6 m','#e5ecd2'],[12,'6 to 12 m','#a9d3a4'],[25,'12 to 25 m','#56ab9d'],[50,'25 to 50 m','#2b7796'],[90,'50 to 90 m','#38427f'],[999,'Over 90 m','#3a1450']];
@@ -163,11 +175,11 @@ function paint(o,mode){const c=o.geometry.attributes.color,a=c.array;o.list.forE
  for(let k=b.v0;k<b.v1;k++){const q=o.K[k]===1?r:o.K[k]===2&&mode==='photo'?rgb('#c4c5c2'):w;a[k*3]=q[0];a[k*3+1]=q[1];a[k*3+2]=q[2]}});c.needsUpdate=true}
 paint(MR,'photo');
 // ---------- balconies, parapets, porches, chimneys and roof units, drawn near the camera
-const tiles=[];{const m=[new T.MeshLambertMaterial({color:'#fff'}),new T.MeshPhongMaterial({color:'#9fb4b8',transparent:true,opacity:.5,shininess:90})],col=['#cfcdc6','#fff','#8b4534','#8f9294','#3c3834','#f1efe8'].map(c=>new T.Color(c)),by=new Map(),M=new T.Matrix4(),X=new T.Vector3(),g=new T.BoxGeometry(1,1,1);
+let lapse;const tiles=[];{const m=[new T.MeshLambertMaterial({color:'#fff'}),new T.MeshPhongMaterial({color:'#9fb4b8',transparent:true,opacity:.5,shininess:90})],col=['#cfcdc6','#fff','#8b4534','#8f9294','#3c3834','#f1efe8'].map(c=>new T.Color(c)),by=new Map(),M=new T.Matrix4(),X=new T.Vector3(),g=new T.BoxGeometry(1,1,1);
  for(let i=0;i<parts.length;i+=8){const k=Math.floor(parts[i]/4000)+'_'+Math.floor(parts[i+1]/4000)+(parts[i+7]===1?'g':'s');by.has(k)||by.set(k,[]);by.get(k).push(i)}
  for(const[k,l]of by){const gl=k.endsWith('g'),o=new T.InstancedMesh(g,m[+gl],l.length);let x=0,y=0;l.forEach((i,j)=>{const p=parts;M.makeRotationZ(p[i+3]/100).scale(X.set(p[i+4]/10,p[i+5]/20,p[i+6]/20)).setPosition(p[i]/10,p[i+1]/10,p[i+2]/10);o.setMatrixAt(j,M);if(!gl)o.setColorAt(j,col[p[i+7]]);x+=p[i]/10;y+=p[i+1]/10});
   o.castShadow=!gl;o.receiveShadow=true;o.computeBoundingSphere();o.visible=false;S.add(o);tiles.push([o,x/l.length,y/l.length])}}
-const reach=phone?1100:2000;function near_(){const p=cam.position,z=Math.max(0,p.z-60);for(const[o,x,y]of tiles)o.visible=Math.hypot(p.x-x,p.y-y,z)<reach}
+const reach=phone?1100:2000;function near_(){const p=cam.position,z=Math.max(0,p.z-60);for(const[o,x,y]of tiles)o.visible=!lapse?.on&&Math.hypot(p.x-x,p.y-y,z)<reach}
 // ---------- bridges
 {const P=[],N=[];const mat=new T.MeshLambertMaterial({color:'#b9b6ae',side:T.DoubleSide,flatShading:true}),lines=[];
  const quad=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d);
@@ -229,25 +241,27 @@ function show(b){if(!b){$('#card').hidden=true;hl.geometry.setIndex([]);dirty=tr
 $('#x').onclick=()=>show();const ray=new T.Raycaster();let dn,plan;
 R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,e.isPrimary]});R.domElement.addEventListener('pointerup',e=>{if(!dn||!e.isPrimary||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('#hits').replaceChildren();
  if(plan?.tap(e.clientX/innerWidth*2-1,1-e.clientY/VH*2))return;
- ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/VH*2),cam);const h=ray.intersectObject(MC)[0];show(h&&city.find(b=>h.face.a>=b.v0&&h.face.a<b.v1))});
+ ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/VH*2),cam);const at=h=>city.find(b=>h.face.a>=b.v0&&h.face.a<b.v1),h=ray.intersectObject(MC);show(lapse?.on?h.slice(0,40).map(at).find(b=>lapse.shows(b)):h[0]&&at(h[0]))});
 // ---------- search
 const names=city.filter(b=>b.ad||b.nm).map(b=>[((b.ad||'')+' '+(b.nm||'')).toLowerCase(),b]);
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();const r=q.length<2?[]:names.filter(n=>n[0].startsWith(q)).concat(names.filter(n=>!n[0].startsWith(q)&&n[0].includes(q))).slice(0,5);
  $('#hits').replaceChildren(...r.map(([,b])=>{const k=document.createElement('button');k.textContent=[b.ad&&nice(b.ad),b.nm&&nice(b.nm)].filter(Boolean).join(', ');k.onclick=()=>{const x=pos.getX(b.v0),y=pos.getY(b.v0),z=b.z/10+b.h/2,d=Math.max(260,b.h*3.4);$('#hits').replaceChildren();$('#q').blur();show(b);const lo=innerWidth<900?d*.16:0;go([x+d*.35,y-d,z+d*.65-lo],[x,y,z-lo])};return k}));if(q.length>1&&!r.length){const p=document.createElement('button');p.disabled=true;p.textContent='No match';$('#hits').append(p)}};
 $('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits button:not(:disabled)')?.click()};
 // ---------- controls
-function mode(m){document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));paint(MC,m);muted.value=m==='photo'?0:1;
+let shade_='photo';
+function mode(m){shade_=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));paint(MC,m);muted.value=m==='photo'?0:1;
  $('#key').replaceChildren(...(m==='year'?[...YB,[0,'No record','#b9bbb6']]:m==='height'?HB:[]).map(([,t,c])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=c;s.append(i,t);return s}));size()}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>mode(b.dataset.m));
 $('#season').onclick=()=>{sea=(sea+1)%3;$('#season').textContent=seasons[sea][0];setSun()};$('#t').oninput=setSun;
 function size(){const w=innerWidth,h=innerHeight,p=$('#panel').offsetHeight;document.documentElement.style.setProperty('--ph',p+'px');const vh=w<900?h-p:h;VH=vh;$('#view').style.height=vh+'px';R.setSize(w,vh,false);cam.aspect=w/vh;cam.updateProjectionMatrix();dirty=true}
 addEventListener('resize',size);const po=new ResizeObserver(size);po.observe($('#panel'));
 mode('photo');setSun();cam.position.set(1500,-3300,1500);C.target.set(230,-300,30);const f=PL[0];go(f[1],f[2]);
-R.setAnimationLoop(()=>{if(fly){const k=Math.min(1,(performance.now()-fly.s)/1600),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
+R.setAnimationLoop(t=>{lapse?.tick(t);if(fly){const k=Math.min(1,(performance.now()-fly.s)/1600),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
  C.update();if(dirty){dirty=false;near_();shadow();plan?plan.render():R.render(S,cam)}});
 R.render(S,cam);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__ok=1;window.__go=go;
 // ---------- redesign a street; the city works without it if it cannot load
 let regional=null;const redraw=shade=>{if(shade)lastD=0;dirty=true};
 import('./plan.js').then(m=>{regional=m.initPlan({S,land:land[0],ext:EXT,button:$('#plan'),key:$('#plankey'),redraw})}).catch(e=>console.error('The regional plan is unavailable:',e)).then(()=>import('./redesign.js')).then(m=>m.initRedesign({regional,S,cam,C,R,sun,ter,land,go,treeMeshes:ms,treeData:trees,opened(){show();outline()},redraw})).then(p=>{plan=p;window.__plan=p;dirty=true}).catch(e=>console.error('Street redesign is unavailable:',e));
+import('./lapse.js').then(m=>{let before;lapse=m.initLapse({city:MC,list:city,now,bands:YB,calm,go,redraw,opened(){show();outline()},hide(v){MR.visible=!v;ms.forEach(o=>o.visible=!v)},colour(v){if(v){before=shade_;mode('year')}else mode(before)}});window.__lapse=lapse}).catch(e=>console.error('The time-lapse is unavailable:',e));
 }catch(e){fail(e);console.error(e)}
 </script></body></html>

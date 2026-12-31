@@ -14,6 +14,8 @@ The designs are concepts, not engineering drawings. Street widths are assumed fr
 
 **Regional plan** shows the main bike routes and rapid bus lines from TransLink's *Transport 2050: 10-Year Priorities* (2022) as dashed lines. They were traced from the plan's small regional maps (`plan.js`), then drawn along the closest suitable roads and paths. TransLink has not decided the exact streets. This project is not connected to TransLink.
 
+**Time-lapse** (`lapse.js`) raises each building in the year it was built, according to the City's building records. It shows only buildings that still stand, and leaves out those without a recorded year.
+
 ## Run locally
 
 ```
