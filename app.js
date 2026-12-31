@@ -118,7 +118,7 @@ function build(list,{light,near}={}){
   vec3 ra=texture2D(t0,ua).rgb,rb=texture2D(t1,ub).rgb;
   if(vw.z>-.5){vec3 real=fc.rgb*mix(vec3(1.),diffuseColor.rgb,fc.a),flat_=diffuseColor.rgb*mix(.62,1.,fc.a);diffuseColor.rgb=mix(real,flat_,mut);}
   else if(vw.z<-1.5&&mut<.5${big&&!city.photoRoofs?'&&false':''}){bool in1=hb>.5&&ub.x>0.&&ub.x<1.&&ub.y>0.&&ub.y<1.&&rb.r+rb.g+rb.b>.012;diffuseColor.rgb=in1?rb:ra;}
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.86,.45),fresh*.85);`)};
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),fresh*.4);`)};
  const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;
  o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});o.customDepthMaterial.onBeforeCompile=s=>{s.uniforms.now=now;s.vertexShader='attribute vec2 aq;uniform float now;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+RISE)};
  m.customProgramCacheKey=()=>'b';o.K=new Uint8Array(K);o.list=list;o.at=at;P.length=A.length=I.length=K.length=0;return o} // the shader hook keeps this scope alive, so empty the working lists
@@ -216,7 +216,7 @@ function show(b){if(!b){$('#card').hidden=true;hl.visible=false;dirty=true;retur
  hl.geometry.dispose();hl.geometry=new T.BufferGeometry();hl.geometry.setAttribute('position',new T.BufferAttribute(p,3));hl.frustumCulled=false;hl.visible=true;
  $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);row.push(['Storeys',known(b)||'About '+storeys(b)]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.st)row.push(['Strata lots',b.st]);if(b.her)row.push(['Heritage','Yes']);
  $('#card dl').replaceChildren(...row.flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}));
- $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':'Height measured by LiDAR.'+(known(b)?'':' Storeys estimated from it.');$('#card').hidden=false;dirty=true}
+ $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':b.ub?'Under a bridge, where the LiDAR could not see it. Height and storeys are estimated.':'Height measured by LiDAR.'+(known(b)?'':' Storeys estimated from it.');$('#card').hidden=false;dirty=true}
 $('#x').onclick=()=>show();const ray=new T.Raycaster();let dn;
 R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,e.isPrimary]});R.domElement.addEventListener('pointerup',e=>{if(!dn||!e.isPrimary||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('#hits').replaceChildren();
  if(plan?.tap(e.clientX/innerWidth*2-1,1-e.clientY/VH*2))return;
@@ -261,5 +261,5 @@ R.render(S,cam);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),45
 let regional=null;const redraw=shade=>{if(shade)lastD=0;dirty=true};
 import('./transit.js').then(m=>m.initTransit({S,button:$('#transit'),key:$('#transkey'),redraw})).then(t=>{transit=t;t.hush(!!lapse?.on)}).catch(e=>console.error('The transit lines are unavailable:',e));
 import('./plan.js').then(m=>{regional=m.initPlan({S,lines:city.plan,land,ext:EXT,button:$('#plan'),key:$('#plankey'),redraw})}).catch(e=>console.error('The regional plan is unavailable:',e)).then(()=>import('./redesign.js')).then(m=>m.initRedesign({regional,S,cam,C,R,sun,ter,land,go,treeSets,treeKind,city,opened(){show();outline()},redraw})).then(p=>{plan=p;window.__plan=p;dirty=true}).catch(e=>console.error('Street redesign is unavailable:',e));
-done.then(()=>import('./lapse.js')).then(m=>{let before;lapse=m.initLapse({meshes:shown.city,list:own,first:city.lapse.first,view:city.lapse.view,now,bands:YB,calm,go,redraw,opened(){show();outline()},hide(v){quiet=v;transit?.hush(v);shown.rest.forEach(o=>o.visible=!v);treeSets.forEach(t=>t.ms.forEach(o=>o.visible=!v))},colour(v){if(v){before=shade_;mode('year')}else mode(before)}});window.__lapse=lapse}).catch(e=>console.error('The time-lapse is unavailable:',e));
+done.then(()=>import('./lapse.js')).then(m=>{let before;lapse=m.initLapse({S,meshes:shown.city,list:own,first:city.lapse.first,view:city.lapse.view,now,bands:YB,calm,go,redraw,opened(){show();outline()},hide(v){quiet=v;transit?.hush(v);shown.rest.forEach(o=>o.visible=!v);treeSets.forEach(t=>t.ms.forEach(o=>o.visible=!v))},colour(v){if(v){before=shade_;mode('year')}else mode(before)}});window.__lapse=lapse}).catch(e=>console.error('The time-lapse is unavailable:',e));
 }catch(e){fail(e);console.error(e)}}
