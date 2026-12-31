@@ -117,7 +117,7 @@ function grid(i0,i1,j0,j1,ext,tex,over){
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=ter.x+i*ter.s,y=ter.y-j*ter.s;p[k*3]=x;p[k*3+1]=y;p[k*3+2]=ter.z[j*ter.w+i]/10;uv[k*2]=(x-ext[0])/ext[2];uv[k*2+1]=(y-ext[1])/ext[3];k++}
  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;ix.set([c,d,b,c,b,a],q);q+=6}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeVertexNormals();
- const m=new T.MeshLambertMaterial({map:tex,polygonOffset:over,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const m=new T.MeshLambertMaterial({map:tex,polygonOffset:over,polygonOffsetFactor:0,polygonOffsetUnits:-4});
  m.onBeforeCompile=s=>{s.uniforms.mut=muted;s.fragmentShader='uniform float mut;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  ${over?'if(diffuseColor.r+diffuseColor.g+diffuseColor.b<.012||vMapUv.x<.002||vMapUv.x>.998||vMapUv.y<.002||vMapUv.y>.998)discard;':''}
  float gy=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb*.9,vec3(gy*.55+.28),mut);`)};m.customProgramCacheKey=()=>'g'+over;
