@@ -23,7 +23,7 @@ try{
 // ---------- load with real progress
 const big=!!city.tiles,sizes=city.files,ground=big?['ground.jpg']:['ground00.jpg','ground01.jpg','ground10.jpg','ground11.jpg','ground_dt.jpg'];
 const total=Object.values(sizes).reduce((a,b)=>a+b)*1000;let got=0;
-async function get(f){const r=await fetch(/^(facade|trees\.png)/.test(f)?ROOT+f:f);if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/total*100)+'%'}const b=new Blob(c,{type:/jpg|png/.test(f)?'image/'+(f.endsWith('jpg')?'jpeg':'png'):'application/json'});return /jpg|png/.test(f)?createImageBitmap(b):/bin$/.test(f)?b.arrayBuffer():JSON.parse(await b.text())}
+async function get(f){const r=await fetch(/^(facade|trees\.png)/.test(f)?ROOT+f:f);if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);got+=value.length;const bar=$('#bar i');if(bar)bar.style.width=Math.min(100,got/total*100)+'%'}const b=new Blob(c,{type:/jpg|png/.test(f)?'image/'+(f.endsWith('jpg')?'jpeg':'png'):'application/json'});return /jpg|png/.test(f)?createImageBitmap(b):/bin$/.test(f)?b.arrayBuffer():JSON.parse(await b.text())}
 const file={};await Promise.all(Object.keys(sizes).map(async f=>file[f]=await get(f)));
 const ter=file['terrain.json'],facC=file['facades.jpg'],facM=file['facademask.png'],treeImg=file['trees.png'],bridges=file['bridges.json'],water=file['water.json'],hoods=file['hoods.json'];
 $('#msg').textContent='Raising '+city.count+' buildings';await new Promise(r=>setTimeout(r,30));
@@ -106,7 +106,7 @@ function build(list,{light,near}={}){
    const o=n;for(const r of R_)for(const a of r)v(a.x,a.y,z1,0,0,rl,1);for(const f of T.ShapeUtils.triangulateShape(R_[0],R_.slice(1)))I.push(o+f[0],o+f[1],o+f[2])}
   if(b.r)gable(b,z,rl)}
  at[bi]=n;
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('aw',new T.BufferAttribute(new Float32Array(A),3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(n*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('aw',new T.BufferAttribute(new Float32Array(A),3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(n*3),3,true));g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(I):new Uint32Array(I),1));
  const m=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{mut:muted,now,fac:{value:fac},t0:{value:base},t1:near?near.tex:{value:fine},tb:near?near.box:{value:new T.Vector4(...DT)},hb:near?near.has:{value:1}});s.vertexShader='attribute vec3 aw;attribute vec2 aq;uniform float now;varying float fresh;varying vec3 vw;varying vec2 wp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvw=aw;wp=position.xy;fresh=now>5000.?0.:1.-smoothstep(1.,5.,now-aq.x);'+RISE);
   s.fragmentShader='precision highp sampler2DArray;varying float fresh;varying vec3 vw;varying vec2 wp;uniform float mut;uniform sampler2DArray fac;uniform sampler2D t0,t1;uniform vec4 tb;uniform float hb;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -117,7 +117,7 @@ function build(list,{light,near}={}){
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.86,.45),fresh*.85);`)};
  const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;
  o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});o.customDepthMaterial.onBeforeCompile=s=>{s.uniforms.now=now;s.vertexShader='attribute vec2 aq;uniform float now;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+RISE)};
- m.customProgramCacheKey=()=>'b';o.K=new Uint8Array(K);o.list=list;o.at=at;return o}
+ m.customProgramCacheKey=()=>'b';o.K=new Uint8Array(K);o.list=list;o.at=at;P.length=A.length=I.length=K.length=0;return o} // the shader hook keeps this scope alive, so empty the working lists
 // what is in the model: city buildings with a record, the rest, and the meshes that show them now
 const own=[],shown={city:[],rest:[]};let quiet=false; // quiet: the time-lapse hides what has no year
 const put=(kind,o)=>{shown[kind].push(o);S.add(o);o.visible=kind==='city'||!quiet;paint(o,kind==='city'?shade_:'photo');lapse?.on&&lapse.ready(o)};
@@ -200,7 +200,7 @@ const nice=s=>s.toLowerCase().replace(/(^|[\s(/-])[a-z]/g,m=>m.toUpperCase());
 function show(b){if(!b){$('#card').hidden=true;hl.visible=false;dirty=true;return}
  const o=shown.city.find(o=>o.list===(big?b.T.mesh.on:own)||o.list.includes(b)),i=o.list.indexOf(b),ix=o.geometry.index.array,src=o.geometry.attributes.position.array,lb=v=>{let l=0,h=ix.length/3;while(l<h){const m=l+h>>1;ix[m*3]<v?l=m+1:h=m}return l*3},cut=ix.slice(lb(o.at[i]),lb(o.at[i+1])),p=new Float32Array(cut.length*3);cut.forEach((q,k)=>{p[k*3]=src[q*3];p[k*3+1]=src[q*3+1];p[k*3+2]=src[q*3+2]});
  hl.geometry.dispose();hl.geometry=new T.BufferGeometry();hl.geometry.setAttribute('position',new T.BufferAttribute(p,3));hl.frustumCulled=false;hl.visible=true;
- $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);if(b.fl)row.push(['Storeys',b.fl]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.her)row.push(['Heritage','Yes']);
+ $('#card h2').textContent=b.nm?nice(b.nm):b.ad?nice(b.ad):'Building';const row=[];if(b.nm&&b.ad)row.push(['Address',nice(b.ad)]);row.push(['Height',b.h.toFixed(b.new?0:1)+' m']);if(b.fl)row.push(['Storeys',b.fl]);if(b.yr)row.push(['Built',b.yr]);if(b.un)row.push(['Homes',b.un]);if(b.st)row.push(['Strata lots',b.st]);if(b.her)row.push(['Heritage','Yes']);
  $('#card dl').replaceChildren(...row.flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}));
  $('#card p').textContent=b.new===2?'Newer than the LiDAR. Height from records; tower outline is estimated.':b.new?'Newer than the LiDAR. Height from records.':'Height measured by LiDAR.';$('#card').hidden=false;dirty=true}
 $('#x').onclick=()=>show();const ray=new T.Raycaster();let dn;
@@ -222,14 +222,14 @@ function size(){const w=innerWidth,h=innerHeight,p=$('#panel').offsetHeight;docu
 addEventListener('resize',size);const po=new ResizeObserver(size);po.observe($('#panel'));
 mode('photo');setSun();cam.position.set(...city.from[0]);C.target.set(...city.from[1]);const f=PL[0];go(f[1],f[2]);
 // ---------- a big city comes in tiles: first a light version of everything, then windows, small parts, trees and sharp ground near the camera
-const FAR=phone?{full:650,parts:500,trees:1500,photo:1100}:{full:1200,parts:900,trees:3200,photo:2200};let busy=0,started=false;const wait=[],loads=phone?3:5;
-const cue=(p,f)=>{wait.push([p,f]);next()},next=()=>{while(busy<loads&&wait.length){wait.sort((a,b)=>a[0]()-b[0]());const[,f]=wait.shift();busy++;f().catch(e=>console.error(e)).finally(()=>{busy--;dirty=true;next()})}};
+const FAR=phone?{full:650,parts:500,trees:1500,photo:1100}:{full:1200,parts:900,trees:3200,photo:2200};let busy=0,later=0;const soon=()=>{later||=setTimeout(()=>{later=0;dirty=true},400)};const wait=[],loads=phone?3:5;
+const cue=(p,f)=>{wait.push([p,f]);next()},next=()=>{while(busy<loads&&wait.length){wait.sort((a,b)=>a[0]()-b[0]());const[,f]=wait.shift();busy++;f().catch(e=>console.error(e)).finally(()=>{busy--;soon();next()})}};
 const away=t=>Math.hypot(Math.max(0,Math.abs(cam.position.x-t.x)-TS/2),Math.max(0,Math.abs(cam.position.y-t.y)-TS/2),Math.max(0,cam.position.z-t.z-40));
 const swap=(t,kind,l,op)=>{const old=t.mesh[kind];if(l.length){t.mesh[kind]=build(l,{near:t.near,...op});put(kind,t.mesh[kind])}else t.mesh[kind]=null;if(old)drop(kind,old)};
 async function raise(t){const l=await get(city.tiles.dir+t.k+'.json');for(const b of l){b.T=t;(b.i?t.city:t.rest).push(b)}own.push(...t.city);index(t.city);t.mesh.on=t.city;swap(t,'city',t.city,{light:true});if(!phone)swap(t,'rest',t.rest,{light:true});t.up=true}
 function detail(){let one=!fly;for(const t of tiles.values()){const d=away(t);if(!t.meta)continue;
   if(t.up&&one&&!t.full&&d<FAR.full&&!lapse?.on){t.full=true;swap(t,'city',t.city);swap(t,'rest',t.rest);one=false;dirty=true}
-  else if(t.full&&d>FAR.full*1.7){t.full=false;swap(t,'city',t.city,{light:true});if(phone){drop('rest',t.mesh.rest);t.mesh.rest=null}else swap(t,'rest',t.rest,{light:true})}
+  else if(t.full&&d>FAR.full*1.7){t.full=false;swap(t,'city',t.city,{light:true});if(phone)swap(t,'rest',[]);else swap(t,'rest',t.rest,{light:true})}
   if(t.up&&one&&!t.parts&&d<FAR.parts&&!lapse?.on){const p=decorate(t.city),s=[],g=[];for(let i=0;i<p.length;i+=8)(p[i+7]===1?g:s).push(i);t.parts=[s.length&&boxes(p,s,false),g.length&&boxes(p,g,true)].filter(Boolean);one=false;dirty=true}
   else if(t.parts&&d>FAR.parts*1.7){for(const e of t.parts){small.splice(small.indexOf(e),1);S.remove(e[0]);e[0].dispose()}t.parts=null}
   if(t.meta.t&&!t.trees&&d<FAR.trees){t.trees=1;cue(()=>away(t)+400,async()=>{const v=new Uint16Array(await get(city.tiles.dir+t.k+'.bin')),n=v.length/4,a=new Float32Array(n*5),x0=t.x-TS/2,y0=t.y-TS/2;for(let i=0;i<n;i++)a.set([x0+v[i*4]/10,y0+v[i*4+1]/10,v[i*4+2]-100,(v[i*4+3]&32767)/10,v[i*4+3]>>15],i*5);t.trees=plant(a,true);plan?.trees();lastD=0})}
@@ -239,7 +239,7 @@ function detail(){let one=!fly;for(const t of tiles.values()){const d=away(t);if
 let done=Promise.resolve();
 if(big){const l=[...tiles.values()].filter(t=>t.meta),t0=new T.Vector3(...PL[0][1]),far=t=>Math.hypot(t.x-t0.x,t.y-t0.y);l.sort((a,b)=>far(a)-far(b));
  const first=l.slice(0,phone?8:16),rest=l.slice(first.length);await Promise.all(first.map(raise));
- done=new Promise(ok=>{let n=rest.length;if(!n)ok();rest.forEach(t=>cue(()=>away(t),()=>raise(t).finally(()=>{lastD=0;--n||ok()})))})}
+ done=new Promise(ok=>{let n=rest.length;if(!n)ok();rest.forEach(t=>cue(()=>away(t),()=>raise(t).finally(()=>{lastD=0;if(!--n)ok()})))})}
 R.setAnimationLoop(t=>{lapse?.tick(t);if(fly){const k=Math.min(1,(performance.now()-fly.s)/1600),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
  C.update();if(dirty){dirty=false;if(big)detail();near_();shadow();plan?plan.render():R.render(S,cam)}});
 R.render(S,cam);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__ok=1;window.__go=go;

@@ -47,7 +47,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
  const picks=new Map();let street=null,block=null,cmp=false,pos=.5,on=false;
  const picked=()=>street?(block?[block]:by.get(street)):[];
  const wk=b=>{const p=picks.get(b);return[p?.w??b.w,p?.k??b.k,p&&(p.w!=null||p.k!=null)?0:b.m]};
- const plan=(b,d)=>{const[w,k,m]=wk(b);return fit(d,w,k,m,b.c)};
+ const plan=(b,d)=>{const[w,k,m]=wk(b);return fit(d,w,k,m===3?0:m,b.c)};
 
  function clear(g){for(const o of g.children){o.geometry.userData.keep||o.geometry.dispose();o.dispose?.();if(o.material!==solid&&!o.material.userData.keep)o.material.dispose()}g.clear()}
  function build(){
@@ -119,7 +119,8 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
  function bounds(){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of picked())for(const p of q.p){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}return[(a+b)/2,(c+d)/2,Math.hypot(b-a,d-c)]}
  function view(low){if(!street)return;const l=picked(),b=block||l.reduce((p,q)=>Math.hypot(q.mid[0]-bounds()[0],q.mid[1]-bounds()[1])<Math.hypot(p.mid[0]-bounds()[0],p.mid[1]-bounds()[1])?q:p);
   if(low){const s0=Math.max(0,Math.min(b.t0,b.L*.2)),a=at(b,s0),far=at(b,Math.min(b.L,s0+75)),bend=far[2]*a[2]+far[3]*a[3]<.9,e=bend?at(b,Math.min(b.L,s0+25)):far,k=bend?0:12,z=tz(a[0],a[1])+(bend?6:9);go([a[0]-a[2]*k,a[1]-a[3]*k,z],[e[0],e[1],Math.min(tz(e[0],e[1])+2,z-3)],true)}
-  else{const[x,y,r]=bounds(),d=Math.max(110,r*(cam.aspect<1?1.3:.75)),q=at(b,b.L/2);go([x-q[2]*d*.62+q[3]*d*.25,y-q[3]*d*.62-q[2]*d*.25,tz(x,y)+d*.75],[x,y,tz(x,y)],true)}}
+  else{let[x,y,r]=bounds();if(r>2200){x=b.mid[0];y=b.mid[1];r=1100} // a long street: its middle, not the whole city
+   const d=Math.max(110,r*(cam.aspect<1?1.3:.75)),q=at(b,b.L/2);go([x-q[2]*d*.62+q[3]*d*.25,y-q[3]*d*.62-q[2]*d*.25,tz(x,y)+d*.75],[x,y,tz(x,y)],true)}}
 
  function ui(){
   openB.hidden=on;$('#rd').hidden=!on;body.hidden=!street;document.body.classList.toggle('rd-on',on);
@@ -133,7 +134,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
    bar.replaceChildren(...(f.needs||!d?[]:f.strips.map(s=>{const n=KIND[s.t][0];return el('div',{style:`flex:${s.w} 1 0;background:${KIND[s.t][1]};color:${/^(travel|parking|bike)$/.test(s.t)?'#fff':'#10241f'}`,title:`${n}, ${m2(s.w)}`},el('b',{},s.w<1?'':b.m&&!changed?String(+s.w.toFixed(2)):s.w.toFixed(1)),el('span',{},Math.max(...n.split(' ').map(q=>q.length))*6.2>s.w/w*(bar.clientWidth||366)?'':n))})));
    bar.setAttribute('role','img');bar.setAttribute('aria-label',f.needs?'':f.strips.map(s=>`${KIND[s.t][0]} ${m2(s.w)}`).join(', '));
    ends.replaceChildren(...(f.needs||!d?[]:[el('span',{},LONG[b.side][0]+' side'),el('span',{},m2(w)),el('span',{},LONG[b.side][1]+' side')]));
-   src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>wk(q)[0]!==w||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
+   src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':b.m===3?`${CLS[b.c]}. From City maps: ${m1(w)} between property lines. The ${m1(k)} between curbs is assumed.`:`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>Math.abs(wk(q)[0]-w)>.15||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
    const R_=l.map(q=>q.near??=nearPlan(q.p)),hit=k=>R_.some(o=>o[k]==='along')?'along':R_.some(o=>o[k])?'across':'',what=block?'block':'street';
    const say2=[],has=(k,t)=>{const g=plan(b,k);return!g.needs&&g.strips.some(q=>q.t===t)},over=[];
    for(const k in city.plan){const v=city.plan[k],h=hit(k);if(h==='along'&&!v.pass)say2.push(`TransLink’s regional plan shows ${v.near} around here, running the same way as this ${what}. The exact street is not decided.`
@@ -141,12 +142,12 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
     else if(h)over.push(v.near)}
    if(over.length&&!say2.length)say2.push(`TransLink’s regional plan shows ${over.join(' and ').replace(/ and (?=.* and )/,', ')} passing near this ${what}.`);
    near.hidden=!say2.length||!regional;nearT.textContent=say2.join(' ')+' ';nearB.textContent=regional?.on?'Hide the regional plan':'Show it on the map';
-   src.className=changed||b.m?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
+   src.className=changed||b.m&&b.m<3?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
   const len=[...picks].filter(([q,p])=>!plan(q,p.d).needs).reduce((a,[q])=>a+q.L,0),ns=new Set([...picks.keys()].map(q=>q.n)).size;
   tot.textContent=!street?'Type a street, or tap one of the yellow lines on the map.':picks.size?`Redesigned so far: ${len>=950?(len/1000).toFixed(1)+' km':Math.round(len)+' m'} on ${ns} ${ns===1?'street':'streets'}.`:'';
   tot.hidden=!tot.textContent;clr.hidden=!picks.size;cmpB.hidden=!picks.size;link.hidden=!picks.size||top!==self;if(!picks.size)cmp=false;
   cmpB.setAttribute('aria-pressed',String(cmp));const vis=on&&cmp;div.hidden=tl.hidden=tr.hidden=!vis;place();lines.visible=on&&!cmp;sel.visible=on&&!cmp}
- find.onchange=()=>{const q=find.value.trim().toLowerCase(),n=names.find(x=>x.toLowerCase()===q)||names.find(x=>x.toLowerCase().startsWith(q))||names.find(x=>x.toLowerCase().includes(q))||names.find(x=>x.toLowerCase()===ordinal(q));if(q&&n)select(n,null,true);else if(q){say.textContent='';tot.hidden=false;tot.textContent=`No street called “${find.value.trim()}” here. Divided roads and very short blocks are left out.`}};
+ find.onchange=()=>{const q=find.value.trim().toLowerCase(),n=names.find(x=>x.toLowerCase()===q)||names.filter(x=>x.toLowerCase().startsWith(q)).sort((a,c)=>B.length>3000?by.get(c).length-by.get(a).length:0)[0]||names.find(x=>x.toLowerCase().includes(q))||names.find(x=>x.toLowerCase()===ordinal(q));if(q&&n)select(n,null,true);else if(q){say.textContent='';tot.hidden=false;tot.textContent=`No street called “${find.value.trim()}” here. Divided roads and very short blocks are left out.`}};
  find.onkeydown=e=>{if(e.key==='Enter')find.onchange()};
  // "12th st" -> "twelfth street"
  function ordinal(q){const O='zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split(' '),m=q.match(/^(e(?:ast)? )?(\d+)(?:st|nd|rd|th)?(?: (st|ave|street|avenue)\.?)?$/);if(!m||!O[m[2]])return'';const p=(m[1]?'east ':'')+O[m[2]]+' ';return names.map(n=>n.toLowerCase()).find(n=>n.startsWith(p+(m[3]?(m[3][0]==='s'?'street':'avenue'):'')))||''}

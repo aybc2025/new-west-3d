@@ -16,6 +16,15 @@ The designs are concepts, not engineering drawings. Street widths are assumed fr
 
 **Time-lapse** (`lapse.js`) raises each building in the year it was built, according to the City's building records. It shows only buildings that still stand, and leaves out those without a recorded year.
 
+## Vancouver
+
+`vancouver/` holds the same model for the City of Vancouver, with every feature above. Both cities share `app.js`, `decor.js`, `plan.js`, `redesign.js` and `lapse.js`. Each city has its own `city.js` with its texts, camera places and data files.
+
+- Vancouver is about 15 times larger, so its buildings, trees and ground come in one-kilometre tiles (`vancouver/t/`). Everything loads in a light version first. Windows, small parts, trees and sharp ground follow near the camera.
+- The ground is painted from map and LiDAR data. It is not an aerial photo.
+- Widths between property lines come from City maps for most streets. Widths between curbs are assumed from the type of street. Divided roads are left out.
+- Recorded years built stop at 2022. Main buildings on one property share a year.
+
 ## Run locally
 
 ```
@@ -29,3 +38,4 @@ Then open http://localhost:8000. The page loads its data files over HTTP, so ope
 - Building records, neighbourhoods and 2020 aerial photo: contains information licensed under the Open Government Licence – City of New Westminster.
 - Heights and terrain: Natural Resources Canada 1 m LiDAR, Open Government Licence – Canada.
 - Footprints, roads, street lines and bridges: © OpenStreetMap contributors (ODbL) and Microsoft, through Overture Maps.
+- Vancouver: contains information licensed under the Open Government Licence – Vancouver (property tax report, parcels, addresses, heritage sites, streets, right-of-way widths).
