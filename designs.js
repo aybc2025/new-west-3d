@@ -2,7 +2,7 @@
 // w = metres between property lines, k = metres between the curbs. Strips run left to right and add up to w.
 // On 12th Street (w 19.80, k 13.04, sidewalks 3.71 and 3.05) they give exactly the campaign's designs.
 export const KIND={sidewalk:['Sidewalk','#c9c2b2'],verge:['Grass verge','#8fa56a'],trees:['Trees','#6f9440'],flex:['Patios, loading','#c07a52'],parking:['Parking','#5b6064'],
- travel:['Traffic lane','#41464a'],buffer:['Buffer','#a3a7aa'],island:['Curb','#e6e2d8'],bike:['Bike lane','#1f9f7d']};
+ travel:['Traffic lane','#41464a'],buffer:['Buffer','#a3a7aa'],island:['Curb','#e6e2d8'],bike:['Bike lane','#1f9f7d'],median:['Median','#7f9a58']};
 export const DESIGNS={
  a:{n:'Today'},
  b:{n:'Repaint',t:'Paint and posts. The curbs stay where they are.'},
@@ -31,6 +31,9 @@ function transit(w){
  if(w<17.4)return{needs:'17.4 m between property lines'};
  let s=(w-13.8)/2,t=1.2;if(s>4){const e=s-4;t+=Math.min(1.3,e);s=4+Math.max(0,e-1.3)}
  const half=[['sidewalk',s],['trees',t],['bike',1.8],['island',.6],['travel',3.3]];return{x:[...half,...half.slice().reverse()],note:''}}
+/** The same for a divided street: g metres in the middle are a median, and stay. */
+export function fitDivided(d,w,k,m,cls,g){const f=fit(d,w-g,k-g,m,cls);if(f.needs||g<.5)return f;
+ const i=f.strips.findIndex((s,j)=>s.t==='travel'&&f.strips[j+1]?.t==='travel'),x=f.strips.slice();x.splice(i+1,0,{t:'median',w:g});let u=-w/2;return{...f,strips:x.map(s=>({t:s.t,w:s.w,a:u,b:u+=s.w}))}}
 /** cls: 0 for a residential street, 1 or more for a busier one.
     {strips:[{t,w,a,b}], note} with a..b measured from the middle of the street, or {needs} when it does not fit. */
 export function fit(d,w,k,m=0,cls=1){

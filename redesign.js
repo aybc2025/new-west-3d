@@ -1,6 +1,6 @@
 // "Redesign a street": pick a street or a block, lay a Narrow the Road design on it, compare with today.
 import * as T from 'three';
-import {KIND,DESIGNS,fit} from './designs.js';
+import {KIND,DESIGNS,fitDivided} from './designs.js';
 import {nearPlan} from './plan.js';
 const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i.startsWith('on')?e[i]=a[i]:a[i]!==false&&a[i]!=null&&e.setAttribute(i,a[i]===true?'':a[i]);e.append(...k.filter(x=>x!=null));return e};
 const CLS=['Residential street','Collector street','Main road'],LONG={W:['West','East'],N:['North','South']};
@@ -12,7 +12,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
   return(u+v<1?Z[a]+(Z[b]-Z[a])*u+(Z[c]-Z[a])*v:Z[d]+(Z[c]-Z[d])*(1-u)+(Z[b]-Z[d])*(1-v))/10};
  // ---------- blocks
  const B=data.b.map((b,i)=>{const p=[];for(let k=0;k<b[11].length;k+=2)p.push([b[11][k]/10,b[11][k+1]/10]);let s=0;const S_=[0];for(let k=1;k<p.length;k++)S_.push(s+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
-  const o={i,n:N[b[0]],c:b[1],w:b[2],k:b[3],m:b[4],ow:b[5],x0:b[6].map(q=>N[q]),x1:b[7].map(q=>N[q]),t0:b[8],t1:b[9],side:b[10],p,S:S_,L:s};
+  const o={i,n:N[b[0]],c:b[1],w:b[2],k:b[3],m:b[4],ow:b[5],x0:b[6].map(q=>N[q]),x1:b[7].map(q=>N[q]),t0:b[8],t1:b[9],side:b[10],g:b[12]||0,p,S:S_,L:s};
   if(o.t0+o.t1>s-12)o.t0=o.t1=Math.max(0,(s-12)/2);const m=at(o,s/2);o.mid=[m[0],m[1]];o.id=(Math.round(m[0]/3+city.ids[0])*city.ids[1]+Math.round(m[1]/3+city.ids[0])).toString(36);return o});
  function at(b,s){let i=1;while(i<b.S.length-1&&b.S[i]<s)i++;const a=b.p[i-1],c=b.p[i],l=b.S[i]-b.S[i-1]||1,k=(s-b.S[i-1])/l;return[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k,(c[0]-a[0])/l,(c[1]-a[1])/l]}
  // points every few metres with a smoothed direction: [x, y, right-hand normal x, y]
@@ -47,7 +47,8 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
  const picks=new Map();let street=null,block=null,cmp=false,pos=.5,on=false;
  const picked=()=>street?(block?[block]:by.get(street)):[];
  const wk=b=>{const p=picks.get(b);return[p?.w??b.w,p?.k??b.k,p&&(p.w!=null||p.k!=null)?0:b.m]};
- const plan=(b,d)=>{const[w,k,m]=wk(b);return fit(d,w,k,m===3?0:m,b.c)};
+ const mid=(b,w,k)=>b.g?Math.max(0,Math.min(b.g,k-8,w-16)):0;
+ const plan=(b,d)=>{const[w,k,m]=wk(b);return fitDivided(d,w,k,m===3?0:m,b.c,mid(b,w,k))};
 
  function clear(g){for(const o of g.children){o.geometry.userData.keep||o.geometry.dispose();o.dispose?.();if(o.material!==solid&&!o.material.userData.keep)o.material.dispose()}g.clear()}
  function build(){
@@ -56,11 +57,12 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
    const put=(kind,u,gap,first,flip,skip)=>{let i=0;for(let s=first;s<len-3;s+=gap,i++){if(skip&&skip(i))continue;const q=at(b,b.t0+s),x=q[0]+q[3]*u,y=q[1]-q[2]*u;X[kind].push([x,y,tz(x,y),Math.atan2(-q[2],q[3])+(flip?Math.PI:0),n0+i*7+Math.round(u*10)])}};
    const st=f.strips,cut=p.d==='b';let nb=0;st.forEach((s,i)=>{const c=(s.a+s.b)/2,right=c>0;
     if(!(cut&&(s.t==='sidewalk'||s.t==='verge')))ribbon(low,L,s.a,s.b,.12,KIND[s.t][1]);
-    const nx=st[i+1];if(nx){const raised=t=>t==='sidewalk'||t==='trees'||t==='island'||t==='verge',u=s.b;
+    const nx=st[i+1];if(nx){const raised=t=>t==='sidewalk'||t==='trees'||t==='island'||t==='verge'||t==='median',u=s.b;
      if(raised(s.t)!==raised(nx.t))ribbon(mark,L,u-.15,u+.15,.16,'#eeece4');
      else if(s.t==='travel'&&nx.t==='travel')for(let j=1;j<L.length;j+=1)ribbon(mark,[L[j-1],L[j]],u-.11,u+.11,.16,'#f0c22e');
      else if(!raised(s.t)&&!raised(nx.t))ribbon(mark,L,u-.08,u+.08,.16,'#fff')}
-    if(s.t==='trees')put('tree',c,9,4+(i%2)*3);
+    if(s.t==='median'){if(s.w>=2.5)put('tree',c,12,8)}
+    else if(s.t==='trees')put('tree',c,9,4+(i%2)*3);
     else if(s.t==='parking')put('car',c,6.6,5,!right,j=>rnd(n0+j*13+i)>.72);
     else if(s.t==='flex')put('patio',c,3.4,5,false,j=>j%7>3),put('car',c,23.8,22,!right);
     else if(s.t==='buffer'&&s.w<.9&&st[i-1]?.t!=='parking'&&nx?.t!=='parking'&&(st[i-1]?.t==='bike'||nx?.t==='bike'))put('post',c,5,3);
@@ -82,9 +84,9 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
 
  // yellow lines on every street that can be picked, left out where a street is chosen or redesigned
  const span=new Map();let all=null;
- function drawLines(){if(!lines.children.length){const g=new Bag;for(const b of B){const n=g.p.length;ribbon(g,line(b,Math.min(b.t0,8),b.L-Math.min(b.t1,8),B.length>3000?10:3),-1.6,1.6,B.length>3000?.6:.3,'#ffb31a');span.set(b,[n,g.p.length])}all=new Float32Array(g.p);lines.add(g.mesh(10,.55))}
+ function drawLines(){if(!lines.children.length){const g=new Bag;for(const b of B){const n=g.p.length;ribbon(g,line(b,Math.min(b.t0,8),b.L-Math.min(b.t1,8),B.length>3000?10:3),-1.6,1.6,B.length>3000?1:.5,'#ffc400');span.set(b,[n,g.p.length])}all=new Float32Array(g.p);lines.add(g.mesh(1,.9))}
   const a=lines.children[0].geometry.attributes.position;a.array.set(all);for(const b of[...picks.keys(),...picked()])a.array.fill(0,...span.get(b));a.needsUpdate=true}
- function outline(){if(on)drawLines();clear(sel);const g=new Bag;for(const b of picked()){const[w]=wk(b),L=line(b,b.t0,b.L-b.t1);ribbon(g,L,-w/2-1.4,-w/2-.3,.3,'#ffb31a');ribbon(g,L,w/2+.3,w/2+1.4,.3,'#ffb31a')}if(g.p.length)sel.add(g.mesh(12,1))}
+ function outline(){if(on)drawLines();clear(sel);const g=new Bag;for(const b of picked()){const[w,k]=wk(b),L=line(b,b.t0,b.L-b.t1);if(picks.has(b)&&!plan(b,picks.get(b).d).needs)continue;ribbon(g,L,-k/2-.3,-k/2+1.1,.6,'#ffc400');ribbon(g,L,k/2-1.1,k/2+.3,.6,'#ffc400')}if(g.p.length)sel.add(g.mesh(1,1))}
 
  // ---------- panel
  const names=[...by.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
@@ -118,13 +120,15 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
   part_.value=b?b.id:'';part_.hidden=!n;outline();ui();if(n&&fly)view(false);redraw()}
  function bounds(){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of picked())for(const p of q.p){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}return[(a+b)/2,(c+d)/2,Math.hypot(b-a,d-c)]}
  function view(low){if(!street)return;const l=picked(),b=block||l.reduce((p,q)=>Math.hypot(q.mid[0]-bounds()[0],q.mid[1]-bounds()[1])<Math.hypot(p.mid[0]-bounds()[0],p.mid[1]-bounds()[1])?q:p);
-  if(low){const s0=Math.max(0,Math.min(b.t0,b.L*.2)),a=at(b,s0),far=at(b,Math.min(b.L,s0+75)),bend=far[2]*a[2]+far[3]*a[3]<.9,e=bend?at(b,Math.min(b.L,s0+25)):far,k=bend?0:12,z=tz(a[0],a[1])+(bend?6:9);go([a[0]-a[2]*k,a[1]-a[3]*k,z],[e[0],e[1],Math.min(tz(e[0],e[1])+2,z-3)],true)}
+  if(low){const s0=Math.max(0,Math.min(b.t0,b.L*.2)),a=at(b,s0),far=at(b,Math.min(b.L,s0+75)),bend=far[2]*a[2]+far[3]*a[3]<.9,e=bend?at(b,Math.min(b.L,s0+25)):far,k=bend?0:12,z=tz(a[0],a[1])+(bend?6:9);const o=b.g?b.g/2+3:0;go([a[0]-a[2]*k+a[3]*o,a[1]-a[3]*k-a[2]*o,z],[e[0]+e[3]*o,e[1]-e[2]*o,Math.min(tz(e[0],e[1])+2,z-3)],true)}
   else{let[x,y,r]=bounds();if(r>2200){x=b.mid[0];y=b.mid[1];r=1100} // a long street: its middle, not the whole city
    const d=Math.max(110,r*(cam.aspect<1?1.3:.75)),q=at(b,b.L/2);go([x-q[2]*d*.62+q[3]*d*.25,y-q[3]*d*.62-q[2]*d*.25,tz(x,y)+d*.75],[x,y,tz(x,y)],true)}}
 
+ // the block whose widths the panel shows: the longest one; in a big city, the longest of the most common kind
+ const typical=l=>{if(B.length>3000){const s={},k=q=>q.c+(q.g?'d':'');for(const q of l)s[k(q)]=(s[k(q)]||0)+q.L;const t=Object.keys(s).sort((a,c)=>s[c]-s[a])[0];l=l.filter(q=>k(q)===t)}return l.slice().sort((p,q)=>q.L-p.L)[0]};
  function ui(){
   openB.hidden=on;$('#rd').hidden=!on;body.hidden=!street;document.body.classList.toggle('rd-on',on);
-  const l=picked(),b=block||l.slice().sort((p,q)=>q.L-p.L)[0],ds=new Set(l.map(q=>picks.get(q)?.d||'a')),d=ds.size===1?[...ds][0]:null;
+  const l=picked(),b=block||typical(l),ds=new Set(l.map(q=>picks.get(q)?.d||'a')),d=ds.size===1?[...ds][0]:null;
   for(const k of tabs.children)k.setAttribute('aria-pressed',String(k.dataset.d===d));
   if(b){const show=d||'a',f=plan(b,show),no=l.filter(q=>picks.get(q)&&plan(q,picks.get(q).d).needs),[w,k]=wk(b);
    say.textContent=!d?'The blocks of this street have different designs. Pick one to use it on all of them, or choose a block.'
@@ -134,7 +138,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
    bar.replaceChildren(...(f.needs||!d?[]:f.strips.map(s=>{const n=KIND[s.t][0];return el('div',{style:`flex:${s.w} 1 0;background:${KIND[s.t][1]};color:${/^(travel|parking|bike)$/.test(s.t)?'#fff':'#10241f'}`,title:`${n}, ${m2(s.w)}`},el('b',{},s.w<1?'':b.m&&!changed?String(+s.w.toFixed(2)):s.w.toFixed(1)),el('span',{},Math.max(...n.split(' ').map(q=>q.length))*6.2>s.w/w*(bar.clientWidth||366)?'':n))})));
    bar.setAttribute('role','img');bar.setAttribute('aria-label',f.needs?'':f.strips.map(s=>`${KIND[s.t][0]} ${m2(s.w)}`).join(', '));
    ends.replaceChildren(...(f.needs||!d?[]:[el('span',{},LONG[b.side][0]+' side'),el('span',{},m2(w)),el('span',{},LONG[b.side][1]+' side')]));
-   src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':b.m===3?`${CLS[b.c]}. From City maps: ${m1(w)} between property lines. The ${m1(k)} between curbs is assumed.`:`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>Math.abs(wk(q)[0]-w)>.15||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
+   src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':b.m===3?`${CLS[b.c]}. From City maps: ${m1(w)} between property lines. ${b.g?`The roadways and the ${m1(mid(b,w,k))} median are estimated from the map.`:`The ${m1(k)} between curbs is assumed.`}`:`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>Math.abs(wk(q)[0]-w)>.15||wk(q)[1]!==k)?' Widths differ from block to block; this is '+(B.length>3000?'a typical':'the longest')+' block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
    const R_=l.map(q=>q.near??=nearPlan(q.p)),hit=k=>R_.some(o=>o[k]==='along')?'along':R_.some(o=>o[k])?'across':'',what=block?'block':'street';
    const say2=[],has=(k,t)=>{const g=plan(b,k);return!g.needs&&g.strips.some(q=>q.t===t)},over=[];
    for(const k in city.plan){const v=city.plan[k],h=hit(k);if(h==='along'&&!v.pass)say2.push(`TransLink’s regional plan shows ${v.near} around here, running the same way as this ${what}. The exact street is not decided.`
@@ -142,7 +146,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
     else if(h)over.push(v.near)}
    if(over.length&&!say2.length)say2.push(`TransLink’s regional plan shows ${over.join(' and ').replace(/ and (?=.* and )/,', ')} passing near this ${what}.`);
    near.hidden=!say2.length||!regional;nearT.textContent=say2.join(' ')+' ';nearB.textContent=regional?.on?'Hide the regional plan':'Show it on the map';
-   src.className=changed||b.m&&b.m<3?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
+   src.className=changed||b.m&&b.m<3?'':'est';rw.max=Math.max(32,Math.ceil(b.w));rk.max=Math.max(24,Math.ceil(b.k));rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
   const len=[...picks].filter(([q,p])=>!plan(q,p.d).needs).reduce((a,[q])=>a+q.L,0),ns=new Set([...picks.keys()].map(q=>q.n)).size;
   tot.textContent=!street?'Type a street, or tap one of the yellow lines on the map.':picks.size?`Redesigned so far: ${len>=950?(len/1000).toFixed(1)+' km':Math.round(len)+' m'} on ${ns} ${ns===1?'street':'streets'}.`:'';
   tot.hidden=!tot.textContent;clr.hidden=!picks.size;cmpB.hidden=!picks.size;link.hidden=!picks.size||top!==self;if(!picks.size)cmp=false;
@@ -157,7 +161,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
  function open(v){on=v;if(v){opened();drawLines()}aim();C.minDistance=v?25:90;cam.near=v?2:8;cam.updateProjectionMatrix();if(!v&&cam.position.distanceTo(C.target)<90)cam.position.sub(C.target).setLength(95).add(C.target);ui();redraw(true);if(v&&!matchMedia('(pointer:coarse)').matches)find.focus({preventScroll:true})}
 
  // on a wide screen the panel covers the left, so the picture is centred in the rest
- function aim(){const w=innerWidth,h=R.domElement.clientHeight;if(on&&w>=900)cam.setViewOffset(w,h,-290,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+ function aim(){const w=innerWidth,h=R.domElement.clientHeight;if(on&&w>=900&&!document.body.classList.contains('folded'))cam.setViewOffset(w,h,-290,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
  // ---------- compare divider
  function place(){const w=innerWidth,h=R.domElement.clientHeight;div.style.left=pos*w+'px';div.style.height=h+'px';div.setAttribute('aria-valuenow',Math.round(pos*100));tl.style.right=(1-pos)*w+26+'px';tr.style.left=pos*w+26+'px'}
  const move=p=>{pos=Math.max(.03,Math.min(.97,p));place();redraw()};let drag=false;
@@ -167,7 +171,7 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,cit
 
  // ---------- keep the choices in the address, so a link opens the same streets
  function save(){if(top!==self)return;const s=[...picks].map(([b,p])=>p.d+b.id+(p.w!=null?`-${Math.round(p.w*10)}-${Math.round(p.k*10)}`:'')).join('.');history.replaceState(null,'',s?'#s='+s:location.pathname+location.search)}
- function load(){const h=location.hash.match(/^#s=([\w.-]{1,40000})$/);if(!h)return;let f=null;for(const t of h[1].split('.')){const m=t.match(/^([bcd])([0-9a-z]+)(?:-(\d{2,3})-(\d{2,3}))?$/),b=m&&byId.get(m[2]);if(!b)continue;const p={d:m[1]};if(m[3]){p.w=Math.max(10,Math.min(32,m[3]/10));p.k=Math.max(6,Math.min(24,p.w-2.4,m[4]/10))}picks.set(b,p);f=f||b}
+ function load(){const h=location.hash.match(/^#s=([\w.-]{1,40000})$/);if(!h)return;let f=null;for(const t of h[1].split('.')){const m=t.match(/^([bcd])([0-9a-z]+)(?:-(\d{2,3})-(\d{2,3}))?$/),b=m&&byId.get(m[2]);if(!b)continue;const p={d:m[1]};if(m[3]){p.w=Math.max(10,Math.min(60,m[3]/10));p.k=Math.max(6,Math.min(56,p.w-2.4,m[4]/10))}picks.set(b,p);f=f||b}
   if(f){open(true);build();select(f.n,by.get(f.n).every(b=>picks.has(b))?null:f,true)}}
 
  const ray=new T.Raycaster();let today=null;

@@ -16,13 +16,15 @@ The designs are concepts, not engineering drawings. Street widths are assumed fr
 
 **Time-lapse** (`lapse.js`) raises each building in the year it was built, according to the City's building records. It shows only buildings that still stand, and leaves out those without a recorded year.
 
+**SkyTrain and RapidBus** (`transit.js`, `transit.json`) shows today's lines and SkyTrain stations, dashed where trains run underground. It uses TransLink's schedule data. Some of the data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service.
+
 ## Vancouver
 
 `vancouver/` holds the same model for the City of Vancouver, with every feature above. Both cities share `app.js`, `decor.js`, `plan.js`, `redesign.js` and `lapse.js`. Each city has its own `city.js` with its texts, camera places and data files.
 
 - Vancouver is about 15 times larger, so its buildings, trees and ground come in one-kilometre tiles (`vancouver/t/`). Everything loads in a light version first. Windows, small parts, trees and sharp ground follow near the camera.
 - The ground is painted from map and LiDAR data. It is not an aerial photo.
-- Widths between property lines come from City maps for most streets. Widths between curbs are assumed from the type of street. Divided roads are left out.
+- Widths between property lines come from City maps for most streets. Widths between curbs are assumed from the type of street. A divided road counts as one street that keeps its median; its roadways are estimated from the map.
 - Recorded years built stop at 2022. Main buildings on one property share a year.
 
 ## Run locally

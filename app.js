@@ -10,14 +10,18 @@ document.body.insertAdjacentHTML('afterbegin',((nav)=>`<canvas id="view" aria-la
 <section id="card" hidden aria-live="polite"><button id="x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M3 3l12 12M15 3L3 15"/></svg></button><h2></h2><dl></dl><p></p></section>
 <section id="panel">
 <select id="hood" aria-label="Neighbourhood"><option value="">Go to a neighbourhood</option></select>
+<button id="transit" type="button" aria-pressed="true" hidden>SkyTrain and RapidBus</button>
 <button id="plan" type="button" aria-pressed="false" hidden>Regional plan</button>
+<div id="transkey" hidden></div>
 <div id="plankey" hidden></div>
 <div class="row" id="places" aria-label="Views"></div>
 <div class="row" id="modes" aria-label="Colour buildings by"><button data-m="photo" aria-pressed="true">Natural</button><button data-m="year" aria-pressed="false">Year built</button><button data-m="height" aria-pressed="false">Height</button><button id="season">June 21</button></div>
 <div id="key"></div>
 <div id="sun"><label for="t">Sun</label><input id="t" type="range" min="6" max="21" step="0.25" value="15"><span id="clock"></span></div>
 <details><summary>${city.summary}</summary><p>${city.about}</p></details>
-</section>`)('<nav id="cities" aria-label="City">'+CITIES.map(([k,n,p])=>k===city.key?`<b aria-current="page">${n}</b>`:`<a href="${ROOT+p}">${n}</a>`).join('')+'</nav>'));
+</section>
+<button id="fold" type="button" aria-expanded="true" aria-controls="panel"><span>Hide panel</span><svg width="16" height="10" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></button>
+<div id="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>`)('<nav id="cities" aria-label="City">'+CITIES.map(([k,n,p])=>k===city.key?`<b aria-current="page">${n}</b>`:`<a href="${ROOT+p}">${n}</a>`).join('')+'</nav>'));
 const fail=e=>{$('#msg').textContent='The model could not load: '+(e?.message||e)+'. Reload to try again.'};
 try{
 // ---------- load with real progress
@@ -132,7 +136,7 @@ function paint(o,mode){const c=o.geometry.attributes.color,a=c.array;o.list.forE
  for(let k=o.at[i];k<o.at[i+1];k++){const q=o.K[k]===1?r:o.K[k]===2&&mode==='photo'?rgb('#c4c5c2'):w;a[k*3]=q[0];a[k*3+1]=q[1];a[k*3+2]=q[2]}});c.needsUpdate=true}
 let shade_='photo';
 // ---------- balconies, parapets, porches, chimneys and roof units, drawn near the camera
-let lapse,plan;const small=[],partMat=[new T.MeshLambertMaterial({color:'#fff'}),new T.MeshPhongMaterial({color:'#9fb4b8',transparent:true,opacity:.5,shininess:90})],partCol=['#cfcdc6','#fff','#8b4534','#8f9294','#3c3834','#f1efe8'].map(c=>new T.Color(c)),cube=new T.BoxGeometry(1,1,1);
+let lapse,plan,transit;const small=[],partMat=[new T.MeshLambertMaterial({color:'#fff'}),new T.MeshPhongMaterial({color:'#9fb4b8',transparent:true,opacity:.5,shininess:90})],partCol=['#cfcdc6','#fff','#8b4534','#8f9294','#3c3834','#f1efe8'].map(c=>new T.Color(c)),cube=new T.BoxGeometry(1,1,1);
 /** p: eight numbers for each box; l: where the ones to draw start */
 function boxes(p,l,glass){const M=new T.Matrix4(),X=new T.Vector3(),o=new T.InstancedMesh(cube,partMat[+glass],l.length);let x=0,y=0;l.forEach((i,j)=>{M.makeRotationZ(p[i+3]/100).scale(X.set(p[i+4]/10,p[i+5]/20,p[i+6]/20)).setPosition(p[i]/10,p[i+1]/10,p[i+2]/10);o.setMatrixAt(j,M);if(!glass)o.setColorAt(j,partCol[p[i+7]]);x+=p[i]/10;y+=p[i+1]/10});
  o.castShadow=!glass;o.receiveShadow=true;o.computeBoundingSphere();o.visible=false;S.add(o);const e=[o,x/l.length,y/l.length];small.push(e);return e}
@@ -188,6 +192,10 @@ const PL=city.places;
 let fly=null,VH=innerHeight;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function go(p,t){p=new T.Vector3(...p);t=new T.Vector3(...t);if(cam.aspect<1)p.sub(t).multiplyScalar(1.15).add(t);if(calm){cam.position.copy(p);C.target.copy(t);dirty=true;return}fly={p0:cam.position.clone(),t0:C.target.clone(),p,t,s:performance.now()}}
 $('#places').append(...PL.map(([n,p,t])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{outline();go(p,t)};return b}));
+// zoom buttons: closer to, or further from, what the camera looks at
+{const[a,b]=$('#zoom').children,zoom=k=>{const p=(fly?.p||cam.position).clone(),t=(fly?.t||C.target).clone(),v=p.clone().sub(t),d=T.MathUtils.clamp(v.length()*k,C.minDistance,C.maxDistance);p.copy(t).add(v.setLength(d));if(calm){cam.position.copy(p);C.target.copy(t);dirty=true;return}fly={p0:cam.position.clone(),t0:C.target.clone(),p,t,s:performance.now(),d:350}};a.onclick=()=>zoom(.62);b.onclick=()=>zoom(1.6)}
+// the panel can be put away, to see more of the map
+$('#fold').onclick=()=>{const v=document.body.classList.toggle('folded');$('#fold').setAttribute('aria-expanded',String(!v));$('#fold span').textContent=v?'Show panel':'Hide panel';size();dispatchEvent(new Event('resize'))};
 // neighbourhoods, from the city's boundary map
 const edge=new T.Group();S.add(edge);const edgeMat=new T.MeshBasicMaterial({color:'#ffb31a',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
 function outline(h){edge.children.forEach(o=>o.geometry.dispose());edge.clear();$('#hood').value=h?h.n:'';if(h)for(const l of h.l){const p=[],ix=[],n=l.length/3;for(let i=0;i<n;i++){const j=i*3,a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3,dx=l[b]-l[a],dy=l[b+1]-l[a+1],q=Math.hypot(dx,dy)||1,w=innerWidth<900?8:4,sx=dy/q*w,sy=-dx/q*w;p.push(l[j]-sx,l[j+1]-sy,l[j+2],l[j]+sx,l[j+1]+sy,l[j+2]);if(i<n-1)ix.push(i*2,i*2+1,i*2+3,i*2,i*2+3,i*2+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);edge.add(new T.Mesh(g,edgeMat))}dirty=true}
@@ -240,11 +248,12 @@ let done=Promise.resolve();
 if(big){const l=[...tiles.values()].filter(t=>t.meta),t0=new T.Vector3(...PL[0][1]),far=t=>Math.hypot(t.x-t0.x,t.y-t0.y);l.sort((a,b)=>far(a)-far(b));
  const first=l.slice(0,phone?8:16),rest=l.slice(first.length);await Promise.all(first.map(raise));
  done=new Promise(ok=>{let n=rest.length;if(!n)ok();rest.forEach(t=>cue(()=>away(t),()=>raise(t).finally(()=>{lastD=0;if(!--n)ok()})))})}
-R.setAnimationLoop(t=>{lapse?.tick(t);if(fly){const k=Math.min(1,(performance.now()-fly.s)/1600),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
- C.update();if(dirty){dirty=false;if(big)detail();near_();shadow();plan?plan.render():R.render(S,cam)}});
+R.setAnimationLoop(t=>{lapse?.tick(t);if(fly){const k=Math.min(1,(performance.now()-fly.s)/(fly.d||1600)),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);C.target.lerpVectors(fly.t0,fly.t,e);dirty=true;if(k===1)fly=null}
+ C.update();if(dirty){dirty=false;if(big)detail();near_();shadow();transit?.tick(cam,VH);plan?plan.render():R.render(S,cam)}});
 R.render(S,cam);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__ok=1;window.__go=go;
 // ---------- redesign a street; the city works without it if it cannot load
 let regional=null;const redraw=shade=>{if(shade)lastD=0;dirty=true};
+import('./transit.js').then(m=>m.initTransit({S,button:$('#transit'),key:$('#transkey'),redraw})).then(t=>{transit=t;t.hush(!!lapse?.on)}).catch(e=>console.error('The transit lines are unavailable:',e));
 import('./plan.js').then(m=>{regional=m.initPlan({S,lines:city.plan,land,ext:EXT,button:$('#plan'),key:$('#plankey'),redraw})}).catch(e=>console.error('The regional plan is unavailable:',e)).then(()=>import('./redesign.js')).then(m=>m.initRedesign({regional,S,cam,C,R,sun,ter,land,go,treeSets,treeKind,city,opened(){show();outline()},redraw})).then(p=>{plan=p;window.__plan=p;dirty=true}).catch(e=>console.error('Street redesign is unavailable:',e));
-done.then(()=>import('./lapse.js')).then(m=>{let before;lapse=m.initLapse({meshes:shown.city,list:own,first:city.lapse.first,view:city.lapse.view,now,bands:YB,calm,go,redraw,opened(){show();outline()},hide(v){quiet=v;shown.rest.forEach(o=>o.visible=!v);treeSets.forEach(t=>t.ms.forEach(o=>o.visible=!v))},colour(v){if(v){before=shade_;mode('year')}else mode(before)}});window.__lapse=lapse}).catch(e=>console.error('The time-lapse is unavailable:',e));
+done.then(()=>import('./lapse.js')).then(m=>{let before;lapse=m.initLapse({meshes:shown.city,list:own,first:city.lapse.first,view:city.lapse.view,now,bands:YB,calm,go,redraw,opened(){show();outline()},hide(v){quiet=v;transit?.hush(v);shown.rest.forEach(o=>o.visible=!v);treeSets.forEach(t=>t.ms.forEach(o=>o.visible=!v))},colour(v){if(v){before=shade_;mode('year')}else mode(before)}});window.__lapse=lapse}).catch(e=>console.error('The time-lapse is unavailable:',e));
 }catch(e){fail(e);console.error(e)}}

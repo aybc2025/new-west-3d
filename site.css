@@ -25,9 +25,9 @@ h1{margin:0;font-size:clamp(21px,5.6vw,34px);font-weight:800;line-height:1.05;co
 #hood{appearance:none;width:100%;height:48px;padding:3px 44px 0 16px;border:0;border-radius:6px;color:#fff;font:600 17px Overpass,"Segoe UI",sans-serif;cursor:pointer;background:var(--river) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}#hood option{background:#fff;color:var(--ink)}
 #sun{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
 #t{width:100%;height:44px;accent-color:var(--river);margin:0}#clock{font-weight:600;font-variant-numeric:tabular-nums;min-width:8ch;text-align:end}
-#plan{height:48px;padding:3px 8px 0;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;font-size:16px}#plan[aria-pressed=true]{background:var(--river);color:#fff;border-color:var(--river)}#plan[hidden],#plankey[hidden]{display:none}
-#plankey{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}#plankey i{display:inline-block;width:22px;height:10px;border-radius:5px;margin-inline-end:7px}#plankey p{margin:0;flex-basis:100%;font-size:13px;color:var(--soft)}
-#panel{grid-template-columns:3fr 2fr}#panel>*{grid-column:1/-1}#panel>#rd-open{grid-column:1}#panel>#plan{grid-column:2}
+#plan,#transit{height:48px;padding:3px 8px 0;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;font-size:16px}#plan[aria-pressed=true],#transit[aria-pressed=true]{background:var(--river);color:#fff;border-color:var(--river)}#plan[hidden],#plankey[hidden],#transit[hidden],#transkey[hidden]{display:none}
+#plankey,#transkey{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}#plankey i,#transkey i{display:inline-block;width:22px;height:10px;border-radius:5px;margin-inline-end:7px}#plankey p{margin:0;flex-basis:100%;font-size:13px;color:var(--soft)}
+#panel{grid-template-columns:3fr 2fr}#panel>*{grid-column:1/-1}#panel>#transit{grid-column:1}#panel>#plan{grid-column:2}
 #key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}#key:empty{display:none}#key i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-inline-end:5px;vertical-align:-2px}
 details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:24px}details p{margin:4px 0 0;max-width:75ch;max-height:26vh;overflow:auto}
 @media(max-width:899px){#places{margin-inline-end:-12px;padding-inline-end:36px;-webkit-mask-image:linear-gradient(to left,transparent,#000 44px);mask-image:linear-gradient(to left,transparent,#000 44px)}}
@@ -59,3 +59,11 @@ details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:24px}
 /* switch between cities */
 #cities{display:flex;height:44px;border-radius:6px;overflow:hidden;background:var(--paper);font-weight:600;font-size:15px}#cities>*{display:grid;place-items:center;padding:3px 12px 0;color:var(--river);text-decoration:none}#cities b{background:var(--river);color:#fff;font-weight:600}#cities a:active{opacity:.7}
 @media(max-width:899px){#top{gap:8px}#cities{height:40px;font-size:14px}#find{flex:1 1 100%}}
+/* the panel's own switch, and the zoom buttons */
+#fold,#zoom button{border:0;background:var(--paper);color:var(--river);font-weight:600;box-shadow:0 1px 5px #0b201b55}
+#fold{position:fixed;inset-inline-end:12px;bottom:calc(var(--ph,210px) + 10px);height:44px;padding:3px 14px 0;border-radius:6px;font-size:15px;display:flex;align-items:center;gap:9px}
+#fold svg{margin-top:-3px}.folded #fold svg{transform:rotate(180deg)}.folded #panel{display:none}
+#zoom{position:fixed;inset-inline-end:12px;top:calc((100dvh - var(--ph,210px))/2 - 20px);display:grid;gap:1px;border-radius:6px;overflow:hidden;box-shadow:0 1px 5px #0b201b55}
+#zoom button{width:44px;height:44px;font-size:26px;line-height:1;padding:3px 0 0;box-shadow:none}
+@media(max-width:899px){#card{bottom:calc(var(--ph,210px) + 64px)}}
+@media(min-width:900px){#fold{inset-inline:12px auto;bottom:calc(var(--ph,210px) + 20px)}.folded #fold{bottom:12px}#zoom{top:calc(50dvh - 45px)}}
