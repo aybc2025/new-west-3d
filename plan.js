@@ -1,13 +1,7 @@
 // The regional transport plan, as a soft layer on the ground.
-// Traced from the maps in TransLink's "Transport 2050: 10-Year Priorities" (2022): Map 2 RapidBus, Map 3 Reliable and
-// Fast Transit Network, Map 5 Regional Cycling Network. The maps were lined up with this model by the shape of the river.
-// TransLink calls these lines illustrative, and a line on its map is about 200 m wide here, so each one is drawn
-// dashed, along the closest suitable roads and paths (© OpenStreetMap contributors, through Overture Maps). The real streets are not decided.
+// Each city's folder has its own lines, traced from the maps in TransLink's "Transport 2050: 10-Year Priorities" (2022).
 import * as T from 'three';
-export const PLAN={
- bike:{c:'#00c2c7',t:'Main bike routes',l:[[[-2961,167],[-2941,143],[-2935,130],[-2938,115],[-2956,103],[-2917,73],[-2894,62],[-2968,-78],[-2986,-124],[-3011,-218],[-3027,-240],[-3025,-269],[-3012,-287],[-3011,-368],[-2999,-427],[-2984,-458],[-2946,-501],[-2888,-455],[-2775,-590],[-2766,-591],[-2767,-600],[-2717,-659],[-2708,-660],[-2708,-670],[-2631,-763],[-2550,-769],[-2501,-766],[-2480,-762],[-2469,-753],[-2412,-738],[-2386,-764],[-2357,-804],[-2341,-807],[-2272,-776],[-2052,-709],[-2041,-695],[-2031,-657],[-2041,-635],[-2069,-600],[-2061,-596],[-2056,-602],[-1812,-545],[-1737,-492],[-1708,-525],[-1672,-502],[-1674,-498],[-1693,-511],[-1718,-527],[-1723,-531],[-1706,-529],[-1628,-482],[-1301,-322],[-1227,-296],[-1156,-291],[-941,-322],[-812,-345],[-762,-362],[-702,-400],[-652,-456],[-773,-558],[-774,-572],[-736,-612],[-688,-641],[-410,-701],[-413,-715],[-411,-726],[-383,-739],[-376,-746],[-360,-779],[-362,-794],[-354,-804],[-353,-817],[-375,-883],[-372,-891],[-352,-896],[-340,-916],[-333,-918],[-319,-908],[-313,-914],[-302,-916],[-246,-917],[-236,-920],[-83,-923],[-79,-918],[-64,-919],[-54,-924],[133,-929],[146,-926],[182,-931],[204,-924],[229,-906],[237,-905],[311,-839],[329,-839],[341,-830],[346,-789],[420,-730],[426,-736],[452,-728],[520,-675],[541,-680],[552,-676],[622,-619],[623,-608],[572,-547],[681,-459],[639,-409],[943,-160],[907,-111],[1124,68],[1013,199],[1196,351],[1205,353],[1243,381],[1253,364],[1267,361],[1279,364],[1285,372],[1290,407],[1294,414],[1318,426]],[[1903,3543],[1911,3535],[1925,3550],[1864,3606],[1858,3614],[1856,3626],[1824,3626],[1824,3441],[1833,3439],[1837,3431],[1841,3420],[1839,3393],[1859,3348],[1868,3301],[1862,3273],[1865,3244],[1915,3210],[1936,3204],[1969,3206],[2028,3173],[2057,3174],[2076,3184],[2094,3186],[2113,3172],[2109,2991],[2102,2980],[2092,2979],[2088,2597],[2083,2592],[2088,2588],[2084,2393],[2005,2393],[2003,2239],[2006,2230],[2003,2131],[2022,2126],[2052,2107],[1993,2023],[1948,1952],[1833,1792],[1792,1719],[1788,1570],[1775,1570],[1779,1546],[1775,1446],[1762,1358],[1716,1154],[1715,1125],[1710,1119],[1683,974],[1674,958],[1668,925],[1631,878],[1599,818],[1597,790],[1572,748],[1556,736],[1538,702],[1527,672],[1507,638],[1476,598],[1459,588],[1450,567],[1454,555],[1408,492],[1390,441],[1365,412],[1323,406],[1317,391],[1322,378],[1307,375],[1296,382],[1296,404],[1318,426]],[[-2122,-730],[-2052,-709],[-2045,-703],[-2031,-657],[-2041,-635],[-2069,-600],[-2061,-596],[-2092,-559],[-1092,265],[-1086,264],[-1067,279],[-1036,306],[-1036,311],[-791,510],[-786,519],[-795,535],[-793,558],[-784,569],[-763,578],[-743,613],[-699,628],[-690,637],[-681,659],[-621,704],[-594,672],[-569,690],[-330,890],[-272,934],[-219,980],[-220,985],[520,1594],[528,1606],[527,1614],[505,1642],[507,1626],[519,1611],[522,1609],[533,1606],[561,1628],[572,1621],[580,1613],[594,1584],[588,1591],[570,1617],[559,1633],[762,1800],[769,1798],[803,1824],[1075,2047],[1091,2051],[1091,2096],[1379,2093],[1380,2243],[1547,2240],[1550,2401],[1778,2396],[1785,2402],[1814,2404],[2008,2399],[2012,2393],[2060,2394]],[[-1372,2742],[-1204,2536],[-1203,2509],[-1230,2458],[-1231,2440],[-1227,2426],[-1197,2390],[-1190,2389],[-1190,2382],[-1088,2257],[-1087,2247],[-1079,2247],[-1014,2170],[-765,1869],[-729,1831],[-730,1823],[-661,1742],[-420,1941],[-287,1781],[-268,1764],[199,1199],[238,1153],[261,1134],[942,307],[990,330],[1082,404],[1153,315],[1196,351],[1205,353],[1243,381],[1253,364],[1267,361],[1279,364],[1285,372],[1290,407],[1294,414],[1318,426]],[[-2379,-775],[-2393,-758],[-2748,-1051],[-2749,-1059],[-2757,-1068],[-2754,-1084],[-2743,-1103],[-2697,-1085],[-2605,-1074],[-2565,-1064],[-2540,-1053],[-2424,-982],[-2407,-985],[-2371,-968],[-2369,-974],[-2272,-954],[-1880,-1512],[-1852,-1560],[-1841,-1588],[-1859,-1583],[-1871,-1568],[-2091,-1702],[-2153,-1737],[-2195,-1755],[-2316,-1841],[-2336,-1866],[-2353,-1902],[-2391,-2099],[-2413,-2173],[-2443,-2231],[-2466,-2264],[-2518,-2321],[-2531,-2327],[-2530,-2339],[-2552,-2351],[-2595,-2389],[-2627,-2410],[-2675,-2437],[-2736,-2461],[-2839,-2488],[-2864,-2488],[-2873,-2500],[-2872,-2629],[-2866,-2652],[-2864,-2740],[-2868,-2757],[-2868,-3085],[-2850,-3099],[-2858,-3116],[-2853,-3146],[-2854,-3202],[-2843,-3213],[-2826,-3216],[-2820,-3225],[-2812,-3248],[-2804,-3255],[-2809,-3275],[-2798,-3292],[-2884,-3351]],[[-2122,-730],[-2272,-776],[-2345,-808],[-2357,-804],[-2393,-758],[-2748,-1051],[-2749,-1059],[-2757,-1068],[-2754,-1084],[-2743,-1103],[-2876,-1183],[-2933,-1209],[-2972,-1219]],[[1318,426],[1340,428],[1364,422],[1506,361],[2204,-7],[2219,-19],[2264,-40],[2348,-87],[2373,-119],[2366,-132],[2323,-96]]]},
- bus:{c:'#b13be0',t:'RapidBus to Brentwood',l:[[[-2752,3322],[-2391,2837],[-2216,2613],[-2202,2601],[-2145,2532],[-2062,2424],[-2055,2407],[-1858,2155],[-1841,2142],[-1702,1969],[-1415,2203],[-1385,2195],[633,-251],[367,-472],[380,-488]]]},
- brt:{c:'#2f7bff',t:'Marine Way rapid bus',l:[[[-3710,-1075],[-3303,-1169],[-3059,-1212],[-2992,-1211],[-2939,-1198],[-2911,-1187],[-2871,-1164],[-2754,-1084],[-2724,-1069],[-2529,-1023],[-2410,-964],[-2288,-927],[-2269,-915],[-2240,-889],[-2179,-795]]]}};
+let PLAN={};
 const NEAR=200; // metres
 /** Which plan routes pass within reach of a line of [x, y] points: {bike:'along'|'across', …} */
 export function nearPlan(p){const o={};
@@ -16,30 +10,30 @@ export function nearPlan(p){const o={};
    const u=p[j][0]-p[j-1][0],v=p[j][1]-p[j-1][1],same=Math.abs(u*X+v*Y)>.86*Math.hypot(u,v)*Math.sqrt(L);if(same)o[k]='along';else o[k]??='across'}}
  return o}
 
-/** land: the terrain mesh; ext: [x, y, width, height] that its texture coordinates cover */
-export function initPlan({S,land,ext,button,key,redraw}){
- let group=null;
- // The texture holds the distance to each route (red bike, green RapidBus, blue Marine Way) and, in alpha, where the dashes fall.
+/** lines: {kind: {c: colour, t: name, near: name in a sentence, l: lines}}, up to four kinds; land: the terrain meshes; ext: [x, y, width, height] that their texture coordinates cover */
+export function initPlan({lines,S,land,ext,button,key,redraw}){
+ let group=null;PLAN=lines;const kinds=Object.keys(PLAN);
+ // The texture holds the distance to each route (red, green and blue, in the order of the lines; a fourth has its own texture) and, in alpha, where the dashes fall.
  // The lines are drawn from it at a steady width on screen, so they stay slim both close up and far away.
- const make=()=>{const W=2048,H=Math.round(W*ext[3]/ext[2]),m=W/ext[2],d=new Uint8Array(W*H*4).fill(255),best=new Float32Array(W*H).fill(1e9),far=70,dash=110;
-  ['bike','bus','brt'].forEach((k,c)=>{for(const l of PLAN[k].l){let s=0;for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],X=b[0]-a[0],Y=b[1]-a[1],L=Math.hypot(X,Y);
+ const make=()=>{const W=ext[2]>9000?Math.min(innerWidth,innerHeight)<600?3072:4096:2048,H=Math.round(W*ext[3]/ext[2]),m=W/ext[2],d=new Uint8Array(W*H*4).fill(255),d4=new Uint8Array(kinds.length>3?W*H:1).fill(255),best=new Float32Array(W*H).fill(1e9),far=70,dash=110;
+  kinds.forEach((k,c)=>{for(const l of PLAN[k].l){let s=0;for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],X=b[0]-a[0],Y=b[1]-a[1],L=Math.hypot(X,Y);
    const lim=(v,n)=>Math.max(0,Math.min(n-1,Math.round(v))),x0=lim((Math.min(a[0],b[0])-far-ext[0])*m,W),x1=lim((Math.max(a[0],b[0])+far-ext[0])*m,W),y0=lim((Math.min(a[1],b[1])-far-ext[1])*m,H),y1=lim((Math.max(a[1],b[1])+far-ext[1])*m,H);
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=ext[0]+(x+.5)/m-a[0],py=ext[1]+(y+.5)/m-a[1],t=Math.max(0,Math.min(1,(px*X+py*Y)/(L*L))),q=Math.hypot(px-X*t,py-Y*t);if(q>far)continue;const o=y*W+x;
-    d[o*4+c]=Math.min(d[o*4+c],q/far*255);if(q<best[o]){best[o]=q;d[o*4+3]=Math.abs(((s+t*L)/dash)%1*2-1)*255}}
+    if(c<3)d[o*4+c]=Math.min(d[o*4+c],q/far*255);else d4[o]=Math.min(d4[o],q/far*255);if(q<best[o]){best[o]=q;d[o*4+3]=Math.abs(((s+t*L)/dash)%1*2-1)*255}}
    s+=L}}});
-  const t=new T.DataTexture(d,W,H);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;
+  const t=new T.DataTexture(d,W,H);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const t4=new T.DataTexture(d4,kinds.length>3?W:1,kinds.length>3?H:1,T.RedFormat);t4.unpackAlignment=1;t4.minFilter=t4.magFilter=T.LinearFilter;t4.needsUpdate=true;const colour=i=>({value:new T.Color(PLAN[kinds[i]]?.c||'#000')});
   const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
-   uniforms:{f:{value:t},c0:{value:new T.Color(PLAN.bike.c)},c1:{value:new T.Color(PLAN.bus.c)},c2:{value:new T.Color(PLAN.brt.c)}},
+   uniforms:{f:{value:t},f4:{value:t4},c0:colour(0),c1:colour(1),c2:colour(2),c3:colour(3)},
    vertexShader:'varying vec2 u;varying float z;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
-   fragmentShader:`uniform sampler2D f;uniform vec3 c0,c1,c2;varying vec2 u;varying float z;
+   fragmentShader:`uniform sampler2D f,f4;uniform vec3 c0,c1,c2,c3;varying vec2 u;varying float z;
 void main(){vec4 q=texture2D(f,u);vec3 d=q.rgb*${far}.;float w=clamp(z*.0032,3.5,20.),e=max(w*.16,.8),o=w+max(w*.4,1.5);
- float n=d.r;vec3 c=c0;if(d.g<n){n=d.g;c=c1;}if(d.b<n){n=d.b;c=c2;}
+ float n=d.r;vec3 c=c0;if(d.g<n){n=d.g;c=c1;}if(d.b<n){n=d.b;c=c2;}float r=texture2D(f4,u).r*${far}.;if(r<n){n=r;c=c3;}
  float on=smoothstep(.34,.42,q.a),line=1.-smoothstep(w-e,w,n),edge=1.-smoothstep(o-e,o,n);
  float a=edge*on;if(a<.01)discard;gl_FragColor=vec4(mix(vec3(1.),c,line),a*.95);
  #include <colorspace_fragment>
 }`});
-  const ground=new T.Mesh(land.geometry,mat),river=new T.Mesh(new T.PlaneGeometry(ext[2],ext[3]).translate(ext[0]+ext[2]/2,ext[1]+ext[3]/2,.9),mat);
-  group=new T.Group();group.add(ground,river);S.add(group)};
+  const ground=land.map(o=>new T.Mesh(o.geometry,mat)),river=new T.Mesh(new T.PlaneGeometry(ext[2],ext[3]).translate(ext[0]+ext[2]/2,ext[1]+ext[3]/2,.9),mat);
+  group=new T.Group();group.add(...ground,river);S.add(group)};
  key.replaceChildren(...Object.values(PLAN).map(v=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=v.c;s.append(i,v.t);return s}),Object.assign(document.createElement('p'),{textContent:'Drawn along the closest likely streets. TransLink has not decided the exact ones.'}));
  const api={on:false,set(v){api.on=v;if(v&&!group)make();if(group)group.visible=v;button.setAttribute('aria-pressed',String(v));key.hidden=!v;redraw()}};
  button.onclick=()=>api.set(!api.on);button.hidden=false;return api}

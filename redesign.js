@@ -5,7 +5,7 @@ import {nearPlan} from './plan.js';
 const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i.startsWith('on')?e[i]=a[i]:a[i]!==false&&a[i]!=null&&e.setAttribute(i,a[i]===true?'':a[i]);e.append(...k.filter(x=>x!=null));return e};
 const CLS=['Residential street','Collector street','Main road'],LONG={W:['West','East'],N:['North','South']};
 
-export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,go,redraw,opened,regional}){
+export async function initRedesign({S,cam,C,R,sun,ter,land,treeSets,treeKind,city,go,redraw,opened,regional}){
  const data=await fetch('streets.json').then(r=>{if(!r.ok)throw Error('streets.json '+r.status);return r.json()}),N=data.names;
  // ---------- ground height, on the same triangles as the terrain mesh
  const Z=ter.z,tz=(x,y)=>{const f=Math.max(0,Math.min(ter.w-1.001,(x-ter.x)/ter.s)),g=Math.max(0,Math.min(ter.h-1.001,(ter.y-y)/ter.s)),i=f|0,j=g|0,u=f-i,v=g-j,a=j*ter.w+i,b=a+1,c=a+ter.w,d=c+1;
@@ -13,10 +13,10 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
  // ---------- blocks
  const B=data.b.map((b,i)=>{const p=[];for(let k=0;k<b[11].length;k+=2)p.push([b[11][k]/10,b[11][k+1]/10]);let s=0;const S_=[0];for(let k=1;k<p.length;k++)S_.push(s+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
   const o={i,n:N[b[0]],c:b[1],w:b[2],k:b[3],m:b[4],ow:b[5],x0:b[6].map(q=>N[q]),x1:b[7].map(q=>N[q]),t0:b[8],t1:b[9],side:b[10],p,S:S_,L:s};
-  if(o.t0+o.t1>s-12)o.t0=o.t1=Math.max(0,(s-12)/2);const m=at(o,s/2);o.mid=[m[0],m[1]];o.id=(Math.round(m[0]/3+2000)*4096+Math.round(m[1]/3+2000)).toString(36);return o});
+  if(o.t0+o.t1>s-12)o.t0=o.t1=Math.max(0,(s-12)/2);const m=at(o,s/2);o.mid=[m[0],m[1]];o.id=(Math.round(m[0]/3+city.ids[0])*city.ids[1]+Math.round(m[1]/3+city.ids[0])).toString(36);return o});
  function at(b,s){let i=1;while(i<b.S.length-1&&b.S[i]<s)i++;const a=b.p[i-1],c=b.p[i],l=b.S[i]-b.S[i-1]||1,k=(s-b.S[i-1])/l;return[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k,(c[0]-a[0])/l,(c[1]-a[1])/l]}
- // points every 3 m with a smoothed direction: [x, y, right-hand normal x, y]
- const line=(b,s0,s1)=>{const n=Math.max(2,Math.ceil((s1-s0)/3)),o=[];for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,q=at(b,s),e=at(b,Math.max(0,s-5)),f=at(b,Math.min(b.L,s+5)),l=Math.hypot(f[0]-e[0],f[1]-e[1])||1;o.push([q[0],q[1],(f[1]-e[1])/l,-(f[0]-e[0])/l,s])}return o};
+ // points every few metres with a smoothed direction: [x, y, right-hand normal x, y]
+ const line=(b,s0,s1,step=3)=>{const n=Math.max(2,Math.ceil((s1-s0)/step)),o=[];for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,q=at(b,s),e=at(b,Math.max(0,s-5)),f=at(b,Math.min(b.L,s+5)),l=Math.hypot(f[0]-e[0],f[1]-e[1])||1;o.push([q[0],q[1],(f[1]-e[1])/l,-(f[0]-e[0])/l,s])}return o};
  const by=new Map();for(const b of B)by.has(b.n)?by.get(b.n).push(b):by.set(b.n,[b]);
  const byId=new Map(B.map(b=>[b.id,b]));
 
@@ -68,21 +68,21 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
     else if(s.t==='travel'){put('car',c,58,right?16:38,!right);if(b.c>0&&right)put('bus',c,190,len>90?62:len/2)}})}
   if(low.p.length){const a=low.mesh(6),c=mark.mesh(9);a.renderOrder=1;c.renderOrder=2;root.add(a,c)}
   for(const kind in SHAPE){const l=X[kind];if(!l.length)continue;SHAPE[kind].userData.keep=true;const o=new T.InstancedMesh(SHAPE[kind],solid,l.length);l.forEach((q,i)=>{M.makeRotationZ(q[3]).setPosition(q[0],q[1],q[2]+.12);o.setMatrixAt(i,M);o.setColorAt(i,C_(PAINT[kind][Math.abs(q[4])%PAINT[kind].length]))});o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o)}
-  if(X.tree.length){const src=treeMeshes[0];src.geometry.userData.keep=src.material.userData.keep=true;const o=new T.InstancedMesh(src.geometry,src.material,X.tree.length);X.tree.forEach((q,i)=>{const r=rnd(Math.abs(q[4])+3),h=6.5+r*1.6;M.makeRotationZ(r*6.28).scale(V.set(h*.6,h*.6,h)).setPosition(q[0],q[1],q[2]);o.setMatrixAt(i,M);o.setColorAt(i,col3.setRGB(.85+r*.2,.95+r*.1,.8))});o.castShadow=true;o.frustumCulled=false;root.add(o)}
+  if(X.tree.length){const[g,m]=treeKind[0];g.userData.keep=m.userData.keep=true;const o=new T.InstancedMesh(g,m,X.tree.length);X.tree.forEach((q,i)=>{const r=rnd(Math.abs(q[4])+3),h=6.5+r*1.6;M.makeRotationZ(r*6.28).scale(V.set(h*.6,h*.6,h)).setPosition(q[0],q[1],q[2]);o.setMatrixAt(i,M);o.setColorAt(i,col3.setRGB(.85+r*.2,.95+r*.1,.8))});o.castShadow=true;o.frustumCulled=false;root.add(o)}
   hideTrees();save();redraw(true)}
 
  // trees that stand where the street changes move to `gone`, which shows only on the "today" side
- let hidden=[];const cell=new Map();{const c=[0,0];for(let i=0;i<treeData.length;i+=5){const k=treeData[i+4],j=c[k]++,q=(treeData[i]>>6)+'_'+(treeData[i+1]>>6);cell.has(q)||cell.set(q,[]);cell.get(q).push([treeData[i],treeData[i+1],k,j])}}
- function hideTrees(){for(const[k,j,m]of hidden)treeMeshes[k].setMatrixAt(j,m);const old=hidden;hidden=[];clear(gone);const off=new T.Matrix4().makeScale(0,0,0),seen=new Set(),l=[[],[]];
+ let hidden=[],counted=0;const cell=new Map(),count=()=>{for(;counted<treeSets.length;counted++){const{ms,data}=treeSets[counted],c=[0,0];for(let i=0;i<data.length;i+=5){const k=data[i+4],j=c[k]++,q=(data[i]>>6)+'_'+(data[i+1]>>6);cell.has(q)||cell.set(q,[]);cell.get(q).push([data[i],data[i+1],ms[k],j,k])}}};
+ function hideTrees(){count();for(const[o,j,m]of hidden)o.setMatrixAt(j,m);const old=hidden;hidden=[];clear(gone);const off=new T.Matrix4().makeScale(0,0,0),seen=new Set(),l=[[],[]]; // by kind of tree
   for(const[b,p]of picks){const f=plan(b,p.d);if(f.needs)continue;const[w,k]=wk(b),r=p.d==='b'?k/2:w/2;
-   for(const q of line(b,b.t0,b.L-b.t1))for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)for(const t of cell.get(((q[0]>>6)+a)+'_'+((q[1]>>6)+c))||[]){const id=t[2]+'_'+t[3];if(seen.has(id)||Math.hypot(t[0]-q[0],t[1]-q[1])>r+.8)continue;seen.add(id);const m=new T.Matrix4();treeMeshes[t[2]].getMatrixAt(t[3],m);l[t[2]].push(m);hidden.push([t[2],t[3],m])}}
-  for(const[k,j]of hidden)treeMeshes[k].setMatrixAt(j,off);
-  if(old.length||hidden.length)treeMeshes.forEach(m=>m.instanceMatrix.needsUpdate=true);
-  l.forEach((a,k)=>{if(!a.length)return;const s=treeMeshes[k];s.geometry.userData.keep=s.material.userData.keep=true;const o=new T.InstancedMesh(s.geometry,s.material,a.length);a.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=true;o.frustumCulled=false;gone.add(o)})}
+   for(const q of line(b,b.t0,b.L-b.t1))for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)for(const t of cell.get(((q[0]>>6)+a)+'_'+((q[1]>>6)+c))||[]){if(seen.has(t)||Math.hypot(t[0]-q[0],t[1]-q[1])>r+.8)continue;seen.add(t);const m=new T.Matrix4();t[2].getMatrixAt(t[3],m);l[t[4]].push(m);hidden.push([t[2],t[3],m])}}
+  for(const[o,j]of hidden)o.setMatrixAt(j,off);
+  for(const[o]of[...old,...hidden])o.instanceMatrix.needsUpdate=true;
+  l.forEach((a,k)=>{if(!a.length)return;const[g,q]=treeKind[k];g.userData.keep=q.userData.keep=true;const o=new T.InstancedMesh(g,q,a.length);a.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=true;o.frustumCulled=false;gone.add(o)})}
 
  // yellow lines on every street that can be picked, left out where a street is chosen or redesigned
  const span=new Map();let all=null;
- function drawLines(){if(!lines.children.length){const g=new Bag;for(const b of B){const n=g.p.length;ribbon(g,line(b,Math.min(b.t0,8),b.L-Math.min(b.t1,8)),-1.6,1.6,.3,'#ffb31a');span.set(b,[n,g.p.length])}all=new Float32Array(g.p);lines.add(g.mesh(10,.55))}
+ function drawLines(){if(!lines.children.length){const g=new Bag;for(const b of B){const n=g.p.length;ribbon(g,line(b,Math.min(b.t0,8),b.L-Math.min(b.t1,8),B.length>3000?10:3),-1.6,1.6,B.length>3000?.6:.3,'#ffb31a');span.set(b,[n,g.p.length])}all=new Float32Array(g.p);lines.add(g.mesh(10,.55))}
   const a=lines.children[0].geometry.attributes.position;a.array.set(all);for(const b of[...picks.keys(),...picked()])a.array.fill(0,...span.get(b));a.needsUpdate=true}
  function outline(){if(on)drawLines();clear(sel);const g=new Bag;for(const b of picked()){const[w]=wk(b),L=line(b,b.t0,b.L-b.t1);ribbon(g,L,-w/2-1.4,-w/2-.3,.3,'#ffb31a');ribbon(g,L,w/2+.3,w/2+1.4,.3,'#ffb31a')}if(g.p.length)sel.add(g.mesh(12,1))}
 
@@ -134,11 +134,11 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
    bar.setAttribute('role','img');bar.setAttribute('aria-label',f.needs?'':f.strips.map(s=>`${KIND[s.t][0]} ${m2(s.w)}`).join(', '));
    ends.replaceChildren(...(f.needs||!d?[]:[el('span',{},LONG[b.side][0]+' side'),el('span',{},m2(w)),el('span',{},LONG[b.side][1]+' side')]));
    src.textContent=(changed?'Widths you set yourself.':b.m===1?'Street width measured in the City’s map.':b.m===2?'Street width measured from City parcel and road maps.':`${CLS[b.c]}. The widths are assumed, not measured: ${m1(w)} between property lines, ${m1(k)} between curbs.`)+(!block&&l.some(q=>wk(q)[0]!==w||wk(q)[1]!==k)?' Widths differ from block to block; this is the longest block.':'')+(d==='a'?' Lanes and parking are typical, not surveyed.':'')+(b.ow?' Traffic runs one way here today; the designs show two-way traffic.':'');
-   const R_=l.map(q=>q.near??=nearPlan(q.p)),hit=k=>R_.some(o=>o[k]==='along')?'along':R_.some(o=>o[k])?'across':'',bk=hit('bike'),bs=hit('bus'),br=hit('brt'),what=block?'block':'street';
-   const say2=[],has=(k,t)=>{const g=plan(b,k);return!g.needs&&g.strips.some(q=>q.t===t)};
-   if(bk==='along')say2.push(`TransLink’s regional plan shows a main bike route around here, running the same way as this ${what}. The exact street is not decided.`+(has('d','bike')||has('b','bike')?` ${[has('b','bike')&&'Repaint',has('d','bike')&&'Transit corridor'].filter(Boolean).join(' and ')} would add bike lanes.`:''));
-   if(bs==='along')say2.push(`TransLink’s regional plan shows a RapidBus line around here, running the same way as this ${what}. The exact street is not decided.${plan(b,'d').needs?'':' Transit corridor has lanes sized for buses, but no bus-only lanes.'}`);
-   const over=[bk==='across'&&'a main bike route',bs==='across'&&'a RapidBus line',br&&'the Marine Way rapid bus line'].filter(Boolean);
+   const R_=l.map(q=>q.near??=nearPlan(q.p)),hit=k=>R_.some(o=>o[k]==='along')?'along':R_.some(o=>o[k])?'across':'',what=block?'block':'street';
+   const say2=[],has=(k,t)=>{const g=plan(b,k);return!g.needs&&g.strips.some(q=>q.t===t)},over=[];
+   for(const k in city.plan){const v=city.plan[k],h=hit(k);if(h==='along'&&!v.pass)say2.push(`TransLink’s regional plan shows ${v.near} around here, running the same way as this ${what}. The exact street is not decided.`
+     +(k==='bike'?has('d','bike')||has('b','bike')?` ${[has('b','bike')&&'Repaint',has('d','bike')&&'Transit corridor'].filter(Boolean).join(' and ')} would add bike lanes.`:'':v.lanes&&!plan(b,'d').needs?' Transit corridor has lanes sized for buses, but no bus-only lanes.':''));
+    else if(h)over.push(v.near)}
    if(over.length&&!say2.length)say2.push(`TransLink’s regional plan shows ${over.join(' and ').replace(/ and (?=.* and )/,', ')} passing near this ${what}.`);
    near.hidden=!say2.length||!regional;nearT.textContent=say2.join(' ')+' ';nearB.textContent=regional?.on?'Hide the regional plan':'Show it on the map';
    src.className=changed||b.m?'':'est';rw.value=own?.w??w;rk.value=own?.k??k;ow.textContent=m1(+rw.value);ok.textContent=m1(+rk.value);reset.hidden=!own&&!l.some(q=>picks.get(q)?.w!=null);adjust.hidden=d==='a'||!d}
@@ -177,6 +177,8 @@ export async function initRedesign({S,cam,C,R,sun,ter,land,treeMeshes,treeData,g
    for(const b of B){if(Math.abs(b.mid[0]-x)>b.L/2+40||Math.abs(b.mid[1]-y)>b.L/2+40)continue;for(let i=1;i<b.p.length;i++){const a=b.p[i-1],c=b.p[i],X=c[0]-a[0],Y=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*X+(y-a[1])*Y)/(X*X+Y*Y||1))),d=Math.hypot(x-a[0]-X*t,y-a[1]-Y*t);if(d<bd){bd=d;best=b}}}
    if(best)select(best.n,best,false);return true},
   get on(){return on},
+  /** more trees have arrived: hide the ones on redesigned streets */
+  trees(){if(picks.size)hideTrees()},
   /** draws the frame; with the divider on, today on the left and the designs on the right */
   render(){const w=innerWidth,h=R.domElement.clientHeight;if(!(on&&cmp)){R.render(S,cam);return}
    // each side keeps its own shadow map, redrawn only when the light or the street changed

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vancouver in 3D</title>
+<meta name="description" content="Interactive 3D city model of Vancouver, BC, built from LiDAR heights and city records. Orbit the city, fly to downtown, Stanley Park or any neighbourhood, colour buildings by year built or height, move the sun by season and hour to see shadows, redesign a street, search an address and tap a building for its details.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body>
+<div id="load"><b>Vancouver in 3D</b><div id="bar"><i></i></div><span id="msg">Loading terrain and buildings</span></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import {start} from '../app.js';
+import city from './city.js';
+start(city);
+</script></body></html>
